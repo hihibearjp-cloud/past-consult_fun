@@ -1,0 +1,1622 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  
+  <!-- ========================================================= -->
+  <!-- 💡 老師專用設定區 💡 -->
+  <!-- ========================================================= -->
+  <script>
+    // 🔑 1. 內建萬用密碼 (給您自己用的超級金鑰，永遠有效)
+    window.MASTER_PASSWORD = '621025';
+
+    // ☁️ 2. 雲端多組密碼 (給別人用的臨時鑰匙，連動 Google 試算表)
+    window.SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSgh5lDFzOCBUHBy-f_PBxAAB9yf9ecf_x1ViOIy5GzKoIYHGuBaGHb77EkhCTgk6tae_r9AhVHbN9v/pub?gid=0&single=true&output=csv';
+  </script>
+  <!-- ========================================================= -->
+
+  <!-- === iOS Web App 專屬設定 === -->
+  <meta name="apple-mobile-web-app-title" content="親師聯絡&輔導手札" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <title>親師聯絡&輔導手札</title>
+
+  <!-- 自動生成圖示腳本 -->
+  <script>
+    (function() {
+      var svgStr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="#F4EDE4" /><rect x="86" y="86" width="340" height="340" rx="70" fill="#5C3A21" /><rect x="56" y="56" width="340" height="340" rx="70" fill="#FFFBF5" stroke="#5C3A21" stroke-width="24" /><circle cx="150" cy="150" r="48" fill="#5C3A21" transform="translate(10, 10)" /><circle cx="150" cy="150" r="48" fill="#FFB7B2" stroke="#5C3A21" stroke-width="16" /><circle cx="302" cy="150" r="48" fill="#B5EAD7" stroke="#5C3A21" stroke-width="16" /><circle cx="150" cy="302" r="48" fill="#5C3A21" transform="translate(10, 10)" /><circle cx="150" cy="302" r="48" fill="#FFF5BA" stroke="#5C3A21" stroke-width="16" /><circle cx="302" cy="302" r="48" fill="#5C3A21" transform="translate(10, 10)" /><circle cx="302" cy="302" r="48" fill="#C7CEEA" stroke="#5C3A21" stroke-width="16" /></svg>';
+      var canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512; var ctx = canvas.getContext('2d'); var img = new Image();
+      img.onload = function() { ctx.drawImage(img, 0, 0); var pngDataUrl = canvas.toDataURL('image/png'); var appleIcon = document.createElement('link'); appleIcon.rel = 'apple-touch-icon'; appleIcon.href = pngDataUrl; document.head.appendChild(appleIcon); var favicon = document.createElement('link'); favicon.rel = 'icon'; favicon.href = pngDataUrl; document.head.appendChild(favicon); };
+      img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
+    })();
+  </script>
+
+  <!-- 引入 Tailwind CSS 與 Babel -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <!-- 引入 Google 手寫風字體 (Klee One) -->
+  <link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&display=swap" rel="stylesheet">
+
+  <style>
+    body { overscroll-behavior-y: none; -webkit-overflow-scrolling: touch; background-color: #F4EDE4; }
+    .custom-scrollbar::-webkit-scrollbar { display: none; }
+    .custom-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+    .action-btn { transition: all 0.15s ease; }
+    .action-btn:active { transform: scale(0.97); }
+    .guide-card:hover { transform: translateY(-4px); box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1); }
+    
+    /* 專屬簽名檔樣式：手寫、粗體、斜體 */
+    .signature-text {
+      font-family: 'Klee One', 'Comic Sans MS', 'Chalkboard SE', cursive;
+      font-weight: 900;
+      font-style: italic;
+    }
+
+    /* 普普風立體馬卡龍按鈕 */
+    .macaron-btn {
+      border: 2.5px solid #5C3A21 !important; 
+      color: #5C3A21 !important; 
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .macaron-btn svg { stroke: #5C3A21 !important; }
+    .macaron-btn-active {
+      transform: translate(4px, 4px) !important;
+      box-shadow: 0px 0px 0 #5C3A21 !important; 
+      background-image: linear-gradient(rgba(0,0,0,0.05), rgba(0,0,0,0.05)); 
+    }
+    .macaron-btn-idle {
+      box-shadow: 4px 4px 0 #5C3A21 !important; 
+      transform: translate(0, 0) !important;
+    }
+    .macaron-btn:active {
+      transform: translate(4px, 4px) !important;
+      box-shadow: 0px 0px 0 #5C3A21 !important;
+    }
+
+    @keyframes bounce-gentle { 0%, 100% { transform: translateY(-5px); } 50% { transform: translateY(5px); } }
+    .animate-bounce-gentle { animation: bounce-gentle 2s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel" data-type="module">
+    import React, { useState, useEffect, useRef } from 'https://esm.sh/react@18.2.0';
+    import { createRoot } from 'https://esm.sh/react-dom@18.2.0/client?deps=react@18.2.0';
+    import { Calendar, FileText, Download, Trash2, Edit2, Plus, Save, AlertCircle, CheckSquare, Square, Clock, Filter, FileSpreadsheet, Settings, HelpCircle, X, Users, Upload, Database, AlertTriangle, Bell, PlusCircle, MessageCircle, Copy, CheckCircle2, Send, Smartphone, BookOpen, Lightbulb, ListChecks, ArrowRight, Zap, MessageSquare, Coffee, Lock, KeyRound, Loader2, Heart, Printer } from 'https://esm.sh/lucide-react@0.292.0?deps=react@18.2.0';
+
+    // --- 笑話資料庫 ---
+    const coldJokes = [
+      "小明問：「老師，我會因為沒做的事被懲罰嗎？」\n老師：「當然不會。」\n小明：「太好了，我沒寫作業。」",
+      "為什麼企鵝只有肚子是白的？\n...\n...\n因為手太短洗不到背。🐧",
+      "老師：「小華，請用『不但…而且…』造句。」\n小華：「我爸爸不但有大肚子，而且還有雙下巴。」",
+      "透明的劍是什麼劍？\n...\n...\n看不見（劍）。⚔️",
+      "蜘蛛人是什麼顏色？\n...\n...\n白色的，因為 Spider-man (是白的人)。🕸️",
+      "老師：「小明，你為什麼上課睡覺？」\n小明：「我沒有睡覺，我是在閉目養神聽課。」\n老師：「那你為什麼一直點頭？」\n小明：「因為老師講得太有道理了。」",
+      "哪一種熊最厲害？\n...\n...\n灰熊（非常）厲害！🐻"
+    ];
+
+    // --- 預設語錄資料庫 ---
+    const defaultTemplates = {
+      '正向鼓勵與生活關懷': [
+        "今天在校表現優異，主動參與討論且態度積極，值得鼓勵！",
+        "近期課堂積極舉手發言，答題正確率提升。請家長在家多給予肯定，建立孩子自信！",
+        "今日大掃除非常認真，負責區域一塵不染，展現極佳責任感，值得表揚！"
+      ],
+      '學習習慣與常規提醒': [
+        "今日上課認真，可惜忘了帶課本/文具。建議睡前提醒孩子整理書包，養成檢查習慣。",
+        "近期在校參與度高，但打掃易與同學聊天分心。已提醒『先完成份內工作』，請家長協助叮嚀。",
+        "在校與同學相處融洽，但作業/聯絡簿偶有遺漏。請家長協助檢視書寫狀況，培養責任感。"
+      ],
+      '生活作息與突發狀況': [
+        "今日上課略顯疲累。擔心過度使用3C影響專注與視力，建議家長與孩子約定使用時間。",
+        "今日情緒較波動，與同學發生口角。已引導『先停下來再溝通』，請家長多留意孩子心情。",
+        "今日在校反映身體不適，已至健康中心休息觀察。請家長留意後續狀況，必要時多休息。"
+      ],
+      '班級與學校配合事項': [
+        "明日有體育課，請提醒孩子穿著體育服裝到校。",
+        "學校發放之重要通知或回條，請家長留意內容、簽名，並提醒孩子準時交回。",
+        "下週即將進行評量，請家長協助督促孩子在家複習，預祝考試順利！"
+      ],
+      '作業與考試表現': [
+        "孩子有作業未準時繳交，請家長協助督促按時完成。",
+        "作業是學習的重要環節，建議養成每日檢查與整理的習慣。",
+        "近期測驗表現仍有加強空間，建議多加複習課堂內容。"
+      ],
+      '結語 (文末附加)': [
+        "感謝家長的支持與配合，讓我們一起協助孩子持續進步。",
+        "若有任何問題，歡迎隨時與老師聯繫，共同關心孩子成長。"
+      ]
+    };
+
+    // --- 下午茶與打氣語錄資料庫 ---
+    const treatsPool = [
+      { icon: '☕🥐', name: '熱拿鐵與酥脆可頌', msg: '香醇咖啡搭配奶油香，撫平您今日的辛勞！' },
+      { icon: '🧋🥞', name: '黑糖珍奶與熱鬆餅', msg: '甜甜的滋味，瞬間補充流失的腦力與體力！' },
+      { icon: '🍵🍰', name: '舒壓花茶與草莓蛋糕', msg: '清香的花茶配上綿密蛋糕，深呼吸放鬆一下～' },
+      { icon: '🥤🥪', name: '冰淇淋紅茶與總匯三明治', msg: '大口咬下，把煩惱通通吃下肚！' },
+      { icon: '🍵🍡', name: '抹茶拿鐵與三色糰子', msg: '日式療癒風，讓心情平靜下來吧！' },
+      { icon: '🍷🍫', name: '特調果茶與生巧克力', msg: '奢華的享受，您絕對值得！' }
+    ];
+
+    const cheerMessagesPool = [
+      "✨ 充飽電，明天也是充滿希望的一天 ✨",
+      "🌟 辛苦了！您的用心學生都感受得到 🌟",
+      "💪 休息是為了走更長遠的路，老師加油！ 💪",
+      "🥰 放下紅筆，現在是專屬於您的療癒時光 🥰",
+      "🎉 關關難過關關過，您是最棒的教育者！ 🎉"
+    ];
+
+    const ClassroomLogApp = () => {
+      
+      const [isAuthorized, setIsAuthorized] = useState(() => {
+        try { return localStorage.getItem('louisaAppAuth') === 'true'; } catch(e){ return false; }
+      });
+      const [passcodeInput, setPasscodeInput] = useState('');
+      const [passcodeError, setPasscodeError] = useState(false);
+      const [isChecking, setIsChecking] = useState(false); 
+
+      const handleLogin = async (e) => {
+        e.preventDefault();
+        const inputStr = passcodeInput.trim();
+        if (!inputStr) return;
+
+        const loginSuccess = () => {
+          setIsAuthorized(true);
+          localStorage.setItem('louisaAppAuth', 'true');
+          setPasscodeError(false);
+          setIsChecking(false);
+          
+          const joke = coldJokes[Math.floor(Math.random() * coldJokes.length)];
+          setRandomJokeText(joke);
+          setShowWelcomeJoke(true);
+        };
+
+        if (inputStr === window.MASTER_PASSWORD) {
+           loginSuccess();
+           return;
+        }
+
+        if (!window.SHEET_CSV_URL || window.SHEET_CSV_URL.includes('xxxxxxxxxxxxxxxxxxxx')) {
+           setPasscodeError(true);
+           setPasscodeInput('');
+           return;
+        }
+        
+        setIsChecking(true);
+        setPasscodeError(false);
+
+        try {
+          const fetchUrl = window.SHEET_CSV_URL + (window.SHEET_CSV_URL.includes('?') ? '&' : '?') + 'nocache=' + new Date().getTime();
+          const response = await fetch(fetchUrl);
+          if (!response.ok) throw new Error('Network response was not ok');
+          
+          const text = await response.text();
+          const validPasswords = text.split('\n')
+            .map(row => row.split(',')[0].replace('\r', '').trim())
+            .filter(pwd => pwd !== '');
+
+          if (validPasswords.includes(inputStr)) {
+            loginSuccess();
+          } else {
+            setPasscodeError(true);
+            setPasscodeInput('');
+          }
+        } catch (error) {
+          console.error("Fetch password failed:", error);
+          alert('無法連線到雲端密碼系統！\n請確定 Google 試算表網址設定正確，或檢查網路。');
+          setPasscodeError(true);
+        } finally {
+          setIsChecking(false);
+        }
+      };
+
+      const handleLogout = () => {
+        if(confirm('確定要鎖定系統嗎？下次進入需要重新輸入通行碼。')) {
+          setIsAuthorized(false);
+          localStorage.removeItem('louisaAppAuth');
+          setPasscodeInput('');
+        }
+      };
+
+      useEffect(() => {
+        document.body.style.overscrollBehaviorY = 'none';
+        return () => { document.body.style.overscrollBehaviorY = 'auto'; };
+      }, []);
+
+      const getWeekday = (dateString) => {
+        const days = ['日', '一', '二', '三', '四', '五', '六'];
+        return days[new Date(dateString).getDay()];
+      };
+
+      const defaultGradeOptions = ['一上', '一下', '二上', '二下', '三上', '三下'];
+      const periodOptions = ['早修', '一', '二', '三', '四', '午餐', '午休', '五', '六', '七', '八'];
+      const incidentCategoryOptions = ['1. 拒學/中輟', '2. 自傷/自殺', '3. 藥物濫用', '4. 性侵/性騷擾', '5. 家暴/兒虐', '6. 哀傷/失落', '7. 家庭/親子', '8. 情緒困擾', '9. 人際困擾', '10. 學習困擾', '11. 精神疾患', '12. 特教', '13. 偏差行為', '14. 性別/感情', '15. 生涯議題', '16. 其他'];
+      const defaultNotifiedOptions = ['父', '母', '資源班老師', '專輔老師', '學務處'];
+
+      // --- 狀態管理 ---
+      
+      const [studentCount, setStudentCount] = useState(() => {
+        try { const saved = localStorage.getItem('louisaClassroomStudentCount'); return saved ? parseInt(saved, 10) : 35; } catch(e) { return 35; }
+      });
+      const seatOptions = Array.from({ length: studentCount }, (_, i) => String(i + 1));
+
+      const [roster, setRoster] = useState(() => {
+        try { const saved = localStorage.getItem('louisaClassroomRoster'); return saved ? JSON.parse(saved) : { '1': '周杰倫', '2': '王力宏', '5': '蔡依林', '10': '孫燕姿', '11': '陳奕迅', '12': '梁靜茹' }; } catch(e){ return {}; }
+      });
+
+      const [logs, setLogs] = useState(() => {
+        try { const saved = localStorage.getItem('louisaClassroomLogs'); return saved ? JSON.parse(saved) : []; } catch(e){ return []; }
+      });
+
+      const [notifiedOptions, setNotifiedOptions] = useState(() => {
+        try { const saved = localStorage.getItem('louisaNotifiedOptions'); return saved ? JSON.parse(saved) : defaultNotifiedOptions; } catch(e){ return defaultNotifiedOptions; }
+      });
+
+      const [templates, setTemplates] = useState(() => {
+        try { const saved = localStorage.getItem('louisaClassroomTemplates_v4'); return saved ? JSON.parse(saved) : defaultTemplates; } catch(e){ return defaultTemplates; }
+      });
+
+      const [gradeOptions, setGradeOptions] = useState(() => {
+        try { const saved = localStorage.getItem('louisaGradeOptions'); return saved ? JSON.parse(saved) : defaultGradeOptions; } catch(e){ return defaultGradeOptions; }
+      });
+
+      useEffect(() => { localStorage.setItem('louisaClassroomStudentCount', studentCount.toString()); }, [studentCount]);
+      useEffect(() => { localStorage.setItem('louisaClassroomRoster', JSON.stringify(roster)); }, [roster]);
+      useEffect(() => { localStorage.setItem('louisaClassroomLogs', JSON.stringify(logs)); }, [logs]);
+      useEffect(() => { localStorage.setItem('louisaNotifiedOptions', JSON.stringify(notifiedOptions)); }, [notifiedOptions]);
+      useEffect(() => { localStorage.setItem('louisaClassroomTemplates_v4', JSON.stringify(templates)); }, [templates]);
+      useEffect(() => { localStorage.setItem('louisaGradeOptions', JSON.stringify(gradeOptions)); }, [gradeOptions]);
+
+      const [activeTab, setActiveTab] = useState('add'); 
+      
+      const [filterSeat, setFilterSeat] = useState('');
+      const [wordFilterSeat, setWordFilterSeat] = useState('');
+      const [selectedForExport, setSelectedForExport] = useState([]);
+
+      const [showStudentModal, setShowStudentModal] = useState(false);
+      const [studentModalTarget, setStudentModalTarget] = useState('new'); 
+      const [editingLog, setEditingLog] = useState(null);
+
+      const [tempSelectedSeats, setTempSelectedSeats] = useState([]);
+      const [batchImportText, setBatchImportText] = useState('');
+      const [customPartyInput, setCustomPartyInput] = useState('');
+      const fileInputRef = useRef(null);
+
+      const [newLog, setNewLog] = useState({
+        date: new Date().toISOString().split('T')[0], period: '', grade: gradeOptions[0] || '一上', seatNumber: '', type: 'general', incidentCategories: [], notifiedParties: [], student: '', content: '', teacher: '導師'
+      });
+
+      const [contactSeat, setContactSeat] = useState('');
+      const [contactCategory, setContactCategory] = useState(() => Object.keys(templates)[0] || '');
+      const [contactSelectedTemplateIdx, setContactSelectedTemplateIdx] = useState('');
+      const [contactDraft, setContactDraft] = useState('');
+      const [isCopied, setIsCopied] = useState(false);
+      
+      const [multiSendMode, setMultiSendMode] = useState('queue'); 
+      const [queueIndex, setQueueIndex] = useState(0);
+
+      const [settingManageCategory, setSettingManageCategory] = useState(() => Object.keys(templates)[0] || '');
+
+      const [showWelcomeJoke, setShowWelcomeJoke] = useState(false);
+      const [randomJokeText, setRandomJokeText] = useState('');
+      const [showCoffeeBreak, setShowCoffeeBreak] = useState(false);
+      const [selectedTreat, setSelectedTreat] = useState(null);
+      const [currentTreatOptions, setCurrentTreatOptions] = useState([]);
+      const [currentCheer, setCurrentCheer] = useState('');
+      const [showSponsorModal, setShowSponsorModal] = useState(false);
+
+      useEffect(() => {
+        if (isAuthorized && !showWelcomeJoke && randomJokeText === '') {
+           const joke = coldJokes[Math.floor(Math.random() * coldJokes.length)];
+           setRandomJokeText(joke);
+           setShowWelcomeJoke(true);
+        }
+      }, [isAuthorized]);
+
+      const handleOpenCoffeeBreak = () => {
+        const shuffledTreats = [...treatsPool].sort(() => 0.5 - Math.random()).slice(0, 3);
+        setCurrentTreatOptions(shuffledTreats);
+        const randomCheerMsg = cheerMessagesPool[Math.floor(Math.random() * cheerMessagesPool.length)];
+        setCurrentCheer(randomCheerMsg);
+        setSelectedTreat(null); 
+        setShowCoffeeBreak(true);
+      };
+
+      const openStudentModal = (target) => {
+        setStudentModalTarget(target);
+        let currentSeats = [];
+        if (target === 'new' && newLog.seatNumber) currentSeats = newLog.seatNumber.split(', ');
+        if (target === 'edit' && editingLog && editingLog.seatNumber) currentSeats = editingLog.seatNumber.split(', ');
+        if (target === 'contact' && contactSeat) currentSeats = contactSeat.split(', ');
+        setTempSelectedSeats(currentSeats);
+        setShowStudentModal(true);
+      };
+
+      const toggleSeatSelection = (seat) => setTempSelectedSeats(prev => prev.includes(seat) ? prev.filter(s => s !== seat) : [...prev, seat].sort((a,b) => parseInt(a) - parseInt(b)));
+
+      const generateMessage = (templateText, mode, qIndex, seatStr, category) => {
+          const seatsArray = seatStr ? seatStr.split(', ') : [];
+          let prefix = '親愛的家長您好，\n\n';
+          
+          if (category.includes('結語')) return templateText;
+
+          if (seatsArray.length === 1) {
+              prefix = `家長您好，${roster[seatsArray[0]]} `;
+          } else if (seatsArray.length > 1) {
+              if (mode === 'queue') {
+                  prefix = `家長您好，${roster[seatsArray[qIndex]]} `;
+              } else {
+                  prefix = `各位家長您好，貴子弟 `; 
+              }
+          } else {
+              if (category.includes('班級') || category.includes('通知')) {
+                  prefix = '各位家長好，\n\n';
+              }
+          }
+          return `${prefix}${templateText}`;
+      };
+
+      const confirmStudentSelection = () => {
+        const seatString = tempSelectedSeats.join(', ');
+        const studentString = tempSelectedSeats.map(seat => roster[seat] || '').filter(Boolean).join(', ');
+        
+        if (studentModalTarget === 'new') {
+          setNewLog(prev => ({ ...prev, seatNumber: seatString, student: studentString || prev.student }));
+        } else if (studentModalTarget === 'edit') {
+          setEditingLog(prev => ({ ...prev, seatNumber: seatString, student: studentString || prev.student }));
+        } else if (studentModalTarget === 'contact') {
+          setContactSeat(seatString);
+          setQueueIndex(0); 
+          if (contactSelectedTemplateIdx !== '' && contactSelectedTemplateIdx !== 'custom_new_template') {
+             const templateText = templates[contactCategory][contactSelectedTemplateIdx];
+             setContactDraft(generateMessage(templateText, multiSendMode, 0, seatString, contactCategory));
+          }
+        }
+        setShowStudentModal(false);
+      };
+
+      const handleAddLog = (e) => {
+        e.preventDefault();
+        if (!newLog.content || (!newLog.student && !newLog.seatNumber && newLog.student !== '全班')) return alert('請填寫對象與事件內容。');
+        setLogs([{ id: Date.now(), ...newLog }, ...logs]);
+        setNewLog({ ...newLog, period: '', seatNumber: '', type: 'general', incidentCategories: [], notifiedParties: [], student: '', content: '' });
+        alert('紀錄已成功儲存！');
+      };
+
+      const handleEditSave = (e) => {
+        e.preventDefault();
+        if (!editingLog.content || (!editingLog.student && !editingLog.seatNumber && editingLog.student !== '全班')) return alert('請填寫對象與事件內容。');
+        setLogs(logs.map(l => l.id === editingLog.id ? editingLog : l));
+        setEditingLog(null);
+        alert('修改已儲存。');
+      };
+
+      const handleDelete = (id) => {
+        if (confirm('確定刪除此紀錄嗎？此動作無法復原。')) {
+          setLogs(logs.filter(log => log.id !== id));
+          setSelectedForExport(selectedForExport.filter(exportId => exportId !== id));
+        }
+      };
+
+      const handleModeChange = (newMode) => {
+          setMultiSendMode(newMode);
+          if (contactSelectedTemplateIdx !== '' && contactSelectedTemplateIdx !== 'custom_new_template') {
+              const templateText = templates[contactCategory][contactSelectedTemplateIdx];
+              setContactDraft(generateMessage(templateText, newMode, queueIndex, contactSeat, contactCategory));
+          }
+      };
+
+      const handleNextQueue = () => {
+          const selectedSeatsArray = contactSeat ? contactSeat.split(', ') : [];
+          if (queueIndex < selectedSeatsArray.length - 1) {
+              const currentStudentName = roster[selectedSeatsArray[queueIndex]];
+              const nextQueueIndex = queueIndex + 1;
+              const nextStudentName = roster[selectedSeatsArray[nextQueueIndex]];
+              
+              if(currentStudentName && nextStudentName) {
+                  const updatedDraft = contactDraft.replaceAll(currentStudentName, nextStudentName);
+                  setContactDraft(updatedDraft);
+              }
+              setQueueIndex(nextQueueIndex);
+          }
+      };
+
+      const handleCategoryChange = (e) => {
+        const val = e.target.value;
+        if (val === 'custom_new_category') {
+          const newCat = prompt('請輸入「新分類」的名稱：');
+          if (newCat && newCat.trim() && !templates[newCat]) {
+            setTemplates(prev => ({...prev, [newCat.trim()]: []}));
+            setContactCategory(newCat.trim());
+          } else if (newCat && templates[newCat]) {
+            alert('此分類已經存在！');
+            setContactCategory(newCat);
+          } else {
+            setContactCategory(Object.keys(templates)[0] || '');
+          }
+        } else {
+          setContactCategory(val);
+        }
+        setContactSelectedTemplateIdx('');
+        setContactDraft('');
+      };
+
+      const handleSelectContactTemplate = (e) => {
+        const val = e.target.value;
+        setContactSelectedTemplateIdx(val);
+        if (val === '' || val === 'custom_new_template') {
+          setContactDraft('');
+          return;
+        }
+
+        const templateText = templates[contactCategory][val];
+        setContactDraft(generateMessage(templateText, multiSendMode, queueIndex, contactSeat, contactCategory));
+      };
+
+      const copyToClipboard = () => {
+        if (!contactDraft.trim()) return false;
+        const textArea = document.createElement("textarea");
+        textArea.value = contactDraft;
+        document.body.appendChild(textArea);
+        textArea.select();
+        let success = false;
+        try {
+          success = document.execCommand('copy');
+          setIsCopied(true);
+          setTimeout(() => setIsCopied(false), 2000);
+        } catch (err) { console.error('複製失敗', err); }
+        document.body.removeChild(textArea);
+        return success;
+      };
+
+      const handleCopyAndSaveLog = (silent = false) => {
+        if (!contactDraft.trim()) {
+            if(!silent) alert('請先產生或輸入訊息內容！');
+            return false;
+        }
+        
+        copyToClipboard();
+
+        const selectedSeatsArray = contactSeat ? contactSeat.split(', ') : [];
+        const isMulti = selectedSeatsArray.length > 1;
+        let studentName = '全班';
+        let notified = ['父', '母'];
+
+        if (contactCategory.includes('班級') || contactCategory.includes('通知') || !contactSeat) {
+            notified = [];
+        }
+
+        if (isMulti && multiSendMode === 'batch') {
+            const newLogs = selectedSeatsArray.map(seat => ({
+                id: Date.now() + Math.random(),
+                date: new Date().toISOString().split('T')[0],
+                period: '',
+                grade: newLog.grade,
+                seatNumber: seat,
+                type: 'general',
+                incidentCategories: [],
+                notifiedParties: notified,
+                student: roster[seat] || '',
+                content: `【親師聯繫紀錄 - ${contactCategory}】\n已發送訊息內容：\n${contactDraft}`,
+                teacher: newLog.teacher
+            }));
+            setLogs(prev => [...newLogs, ...prev]);
+            if(!silent) alert(`✅ 訊息已複製！\n\n💾 已自動為 ${selectedSeatsArray.length} 位學生分別建立獨立的聯繫紀錄。`);
+        
+        } else if (isMulti && multiSendMode === 'queue') {
+            const currentSeat = selectedSeatsArray[queueIndex];
+            const newContactLog = {
+                id: Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                period: '',
+                grade: newLog.grade,
+                seatNumber: currentSeat,
+                type: 'general',
+                incidentCategories: [],
+                notifiedParties: notified,
+                student: roster[currentSeat] || '',
+                content: `【親師聯繫紀錄 - ${contactCategory}】\n已發送訊息內容：\n${contactDraft}`,
+                teacher: newLog.teacher
+            };
+            setLogs(prev => [newContactLog, ...prev]);
+            
+            if (queueIndex < selectedSeatsArray.length - 1) {
+                 if(!silent) alert(`✅ ${roster[currentSeat]} 的專屬訊息已複製並建檔！\n\n即將自動載入下一位：${roster[selectedSeatsArray[queueIndex+1]]}`);
+                 handleNextQueue();
+            } else {
+                 if(!silent) alert(`✅ ${roster[currentSeat]} 的專屬訊息已複製並建檔！\n\n🎉 批次發送任務已全部完成！`);
+            }
+        } else {
+            studentName = selectedSeatsArray.length === 1 ? (roster[selectedSeatsArray[0]] || selectedSeatsArray[0]) : '全班';
+            const newContactLog = {
+                id: Date.now(),
+                date: new Date().toISOString().split('T')[0],
+                period: '',
+                grade: newLog.grade,
+                seatNumber: contactSeat || '',
+                type: 'general',
+                incidentCategories: [],
+                notifiedParties: notified,
+                student: studentName,
+                content: `【親師聯繫紀錄 - ${contactCategory}】\n已發送訊息內容：\n${contactDraft}`,
+                teacher: newLog.teacher
+            };
+            setLogs(prev => [newContactLog, ...prev]);
+            if(!silent) alert('✅ 訊息已成功複製至剪貼簿！\n\n💾 且已同步將此紀錄存入「紀錄閱覽」中。');
+        }
+
+        return true;
+      };
+
+      const handleSendToLine = () => {
+         const textToSend = contactDraft; 
+         if(handleCopyAndSaveLog(true)) {
+             window.open(`https://line.me/R/msg/text/?${encodeURIComponent(textToSend)}`, '_blank');
+         }
+      };
+
+      const handleSendToLineOA = () => {
+         if(handleCopyAndSaveLog(true)) {
+             alert('✅ 內容已複製並自動建檔。\n\n即將嘗試開啟「LINE @ 官方帳號」App，請於聊天室手動貼上發送！');
+             window.location.href = "lineat://"; 
+         }
+      };
+
+      const handleSendToSMS = () => {
+         const textToSend = contactDraft;
+         if(handleCopyAndSaveLog(true)) {
+             const ua = navigator.userAgent.toLowerCase();
+             const isIOS = /iphone|ipad|ipod/.test(ua);
+             const prefix = isIOS ? 'sms:&body=' : 'sms:?body=';
+             window.location.href = prefix + encodeURIComponent(textToSend);
+         }
+      };
+
+      const selectedSeatsArray = contactSeat ? contactSeat.split(', ') : [];
+      const isMulti = selectedSeatsArray.length > 1;
+      const isLastInQueue = queueIndex === selectedSeatsArray.length - 1;
+      const btnSuffix = (isMulti && multiSendMode === 'queue' && !isLastInQueue) ? ' (換下位)' : '';
+
+      const toggleCategory = (category, target) => { const updater = target === 'new' ? setNewLog : setEditingLog; updater(prev => { const current = prev.incidentCategories || []; return { ...prev, incidentCategories: current.includes(category) ? current.filter(c => c !== category) : [...current, category] }; }); };
+      const toggleParty = (party, target) => { const updater = target === 'new' ? setNewLog : setEditingLog; updater(prev => { const current = prev.notifiedParties || []; return { ...prev, notifiedParties: current.includes(party) ? current.filter(p => p !== party) : [...current, party] }; }); };
+      const handleAddCustomParty = (e, target) => { e.preventDefault(); const trimmed = customPartyInput.trim(); if (trimmed && !notifiedOptions.includes(trimmed)) { setNotifiedOptions([...notifiedOptions, trimmed]); toggleParty(trimmed, target); } setCustomPartyInput(''); };
+      const handleBatchImport = () => { if(!batchImportText.trim()) return; const names = batchImportText.split('\n').map(n => n.trim()).filter(n => n); const newRoster = { ...roster }; const newCount = Math.max(studentCount, names.length); setStudentCount(newCount); names.forEach((name, index) => { newRoster[String(index + 1)] = name; }); setRoster(newRoster); setBatchImportText(''); alert(`成功匯入 ${names.length} 筆學生姓名！班級總人數已自動調整為 ${newCount} 人。`); };
+      const handleBackupJSON = () => { const blob = new Blob([JSON.stringify({ studentCount, roster, logs, notifiedOptions, templates, gradeOptions, exportDate: new Date().toISOString() }, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const link = document.createElement('a'); link.href = url; link.download = `手札備份_${new Date().toISOString().split('T')[0]}.json`; link.click(); URL.revokeObjectURL(url); };
+      const handleRestoreJSON = (e) => { const file = e.target.files[0]; if (!file) return; const reader = new FileReader(); reader.onload = (event) => { try { const data = JSON.parse(event.target.result); if (data.roster && data.logs && confirm('警告：這將會覆蓋您目前的資料。確定要還原嗎？')) { setRoster(data.roster); setLogs(data.logs); if (data.studentCount) setStudentCount(data.studentCount); if (data.notifiedOptions) setNotifiedOptions(data.notifiedOptions); if (data.gradeOptions) setGradeOptions(data.gradeOptions); if (data.templates) { setTemplates(data.templates); const firstCat = Object.keys(data.templates)[0] || ''; setContactCategory(firstCat); setSettingManageCategory(firstCat); } alert('資料還原成功！'); } else if (!data.roster || !data.logs) alert('檔案格式錯誤，缺少必要資料。'); } catch (err) { alert('解析檔案失敗，請確定這是一個正確的 JSON 備份檔。'); } }; reader.readAsText(file); e.target.value = ''; };
+      const handleClearAllData = () => { if (confirm('⚠️ 將會清除系統內「所有」的日誌與名單資料！確定嗎？') && confirm('二次確認：資料清除後將【永遠無法復原】，確定？')) { setLogs([]); setRoster({}); setNotifiedOptions(defaultNotifiedOptions); setTemplates(defaultTemplates); setStudentCount(35); setGradeOptions(defaultGradeOptions); setContactCategory(Object.keys(defaultTemplates)[0] || ''); setSettingManageCategory(Object.keys(defaultTemplates)[0] || ''); localStorage.removeItem('louisaClassroomLogs'); localStorage.removeItem('louisaClassroomRoster'); localStorage.removeItem('louisaNotifiedOptions'); localStorage.removeItem('louisaClassroomTemplates'); localStorage.removeItem('louisaClassroomTemplates_v2'); localStorage.removeItem('louisaClassroomTemplates_v3'); localStorage.removeItem('louisaClassroomTemplates_v4'); localStorage.removeItem('louisaClassroomStudentCount'); localStorage.removeItem('louisaGradeOptions'); alert('🧹 資料已徹底清除。'); } };
+      
+      const handleExportExcel = () => { 
+        let csvContent = '\uFEFF日期,星期,節次,年級,座號,姓名,類型,事件細項,通知對象,內容,紀錄教師\n'; 
+        const data = filterSeat ? logs.filter(log => log.seatNumber?.split(', ').includes(filterSeat)) : logs; 
+        [...data].sort((a,b) => new Date(b.date) - new Date(a.date)).forEach(log => { 
+          const row = [log.date, getWeekday(log.date), log.period || '', log.grade || '', `"${log.seatNumber || ''}"`, `"${log.student || ''}"`, log.type === 'incident' ? '偶發事件' : '一般班務', `"${log.incidentCategories?.join('、') || ''}"`, `"${log.notifiedParties?.join('、') || ''}"`, `"${(log.content || '').replace(/"/g, '""')}"`, log.teacher || '']; 
+          csvContent += row.join(",") + "\n"; 
+        }); 
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' }); const link = document.createElement("a"); 
+        link.href = URL.createObjectURL(blob); link.download = `親師聯絡&輔導手札_${filterSeat ? `${filterSeat}號` : '總表'}_${new Date().toISOString().split('T')[0]}.csv`; link.click(); 
+      };
+
+      const handleExportWord = () => { 
+        if (selectedForExport.length === 0) return alert('請先勾選要匯出的項目。'); 
+        
+        const exportData = logs.filter(log => selectedForExport.includes(log.id)).sort((a, b) => new Date(a.date) - new Date(b.date)); 
+        const groupedLogs = {};
+        exportData.forEach(log => {
+            const key = log.seatNumber ? `${log.seatNumber}號 ${log.student}` : '全班共同或未指定';
+            if(!groupedLogs[key]) groupedLogs[key] = [];
+            groupedLogs[key].push(log);
+        });
+
+        let htmlContent = `<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head>
+            <meta charset="utf-8">
+            <title>輔導記錄表</title>
+            <style>
+                body { font-family: "BiauKai", "標楷體", "DFKai-SB", serif; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1.5px solid black; }
+                th, td { border: 1px solid black; padding: 8px; text-align: center; font-size: 13pt; vertical-align: middle; }
+                .content-cell { text-align: left; vertical-align: top; line-height: 1.6; }
+                .page-break { page-break-after: always; }
+                h2 { text-align: left; font-size: 14pt; margin-bottom: 10px; font-family: "BiauKai", "標楷體", serif; }
+            </style>
+        </head>
+        <body>`; 
+
+        const keys = Object.keys(groupedLogs).sort((a, b) => parseInt(a) - parseInt(b));
+
+        keys.forEach((key, index) => {
+            const studentLogs = groupedLogs[key];
+            
+            htmlContent += `<h2>學生紀錄表 - (${key})</h2>`;
+            htmlContent += `<table border="1" cellspacing="0" cellpadding="5">
+                <tr>
+                    <th rowspan="${studentLogs.length + 2}" style="width: 35px; font-size: 16pt; letter-spacing: 5px; padding: 10px; word-break: break-all;">重<br/>要<br/>輔<br/>導<br/>記<br/>錄</th>
+                    <th rowspan="2" style="width: 40px;">年<br/><br/>級</th>
+                    <th colspan="3">日　　期</th>
+                    <th rowspan="2" style="width: 40px;">對<br/><br/>象</th>
+                    <th rowspan="2" style="width: 45%;">輔　　導　　內　　容　　要　　點</th>
+                    <th rowspan="2" style="width: 40px;">導<br/>師<br/>簽<br/>名</th>
+                    <th rowspan="2" style="width: 40px;">輔<br/>導<br/>室</th>
+                </tr>
+                <tr>
+                    <th style="width: 40px;">年</th>
+                    <th style="width: 40px;">月</th>
+                    <th style="width: 40px;">日</th>
+                </tr>`;
+
+            studentLogs.forEach(log => {
+                const d = new Date(log.date);
+                const rocYear = d.getFullYear() - 1911;
+                const month = d.getMonth() + 1;
+                const day = d.getDate();
+                
+                let displayGrade = log.grade || '';
+                if(displayGrade.length > 1) displayGrade = displayGrade.charAt(0);
+
+                let targetStr = log.notifiedParties?.length ? log.notifiedParties[0] : '學生';
+                if(targetStr === '母' || targetStr === '父') {} 
+                else targetStr = targetStr.split('').join('<br/>');
+
+                let contentPrefix = log.incidentCategories?.length ? `<strong>【${log.incidentCategories.join('、')}】</strong><br/>` : '';
+                const contentText = log.content.replace(/\n/g, '<br/>');
+
+                htmlContent += `
+                <tr>
+                    <td>${displayGrade}</td>
+                    <td>${rocYear}</td>
+                    <td>${month}</td>
+                    <td>${day}</td>
+                    <td style="line-height: 1.2;">${targetStr}</td>
+                    <td class="content-cell">${contentPrefix}${contentText}</td>
+                    <td></td>
+                    <td></td>
+                </tr>`;
+            });
+
+            htmlContent += `</table>`;
+            if (index < keys.length - 1) {
+                htmlContent += `<br clear="all" style="page-break-before:always" />`;
+            }
+        });
+
+        htmlContent += `</body></html>`; 
+        
+        const blob = new Blob(['\ufeff', htmlContent], { type: 'application/msword' }); const link = document.createElement('a'); 
+        link.href = URL.createObjectURL(blob); link.download = `輔導記錄表_${new Date().toISOString().split('T')[0]}.doc`; link.click(); 
+      };
+
+      const handlePrintPDF = () => {
+        if (selectedForExport.length === 0) return alert('請先勾選要列印/匯出的項目。'); 
+        
+        const exportData = logs.filter(log => selectedForExport.includes(log.id)).sort((a, b) => new Date(a.date) - new Date(b.date)); 
+        const groupedLogs = {};
+        exportData.forEach(log => {
+            const key = log.seatNumber ? `${log.seatNumber}號 ${log.student}` : '全班共同或未指定';
+            if(!groupedLogs[key]) groupedLogs[key] = [];
+            groupedLogs[key].push(log);
+        });
+
+        let htmlContent = `<html>
+        <head>
+            <meta charset="utf-8">
+            <title>輔導記錄表</title>
+            <style>
+                @page { size: A4 portrait; margin: 1.5cm; }
+                body { font-family: "BiauKai", "標楷體", "DFKai-SB", serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+                table { width: 100%; border-collapse: collapse; margin-bottom: 20px; border: 1.5px solid black; }
+                th, td { border: 1px solid black; padding: 8px; text-align: center; font-size: 13pt; vertical-align: middle; }
+                .content-cell { text-align: left; vertical-align: top; line-height: 1.6; }
+                h2 { text-align: left; font-size: 14pt; margin-bottom: 10px; font-family: "BiauKai", "標楷體", serif; }
+                @media print {
+                   .page-break { page-break-after: always; break-after: page; }
+                }
+            </style>
+        </head>
+        <body>`; 
+
+        const keys = Object.keys(groupedLogs).sort((a, b) => parseInt(a) - parseInt(b));
+
+        keys.forEach((key, index) => {
+            const studentLogs = groupedLogs[key];
+            
+            htmlContent += `<h2>學生紀錄表 - (${key})</h2>`;
+            htmlContent += `<table border="1" cellspacing="0" cellpadding="5">
+                <tr>
+                    <th rowspan="${studentLogs.length + 2}" style="width: 35px; font-size: 16pt; letter-spacing: 5px; padding: 10px; word-break: break-all;">重<br/>要<br/>輔<br/>導<br/>記<br/>錄</th>
+                    <th rowspan="2" style="width: 40px;">年<br/><br/>級</th>
+                    <th colspan="3">日　　期</th>
+                    <th rowspan="2" style="width: 40px;">對<br/><br/>象</th>
+                    <th rowspan="2" style="width: 45%;">輔　　導　　內　　容　　要　　點</th>
+                    <th rowspan="2" style="width: 40px;">導<br/>師<br/>簽<br/>名</th>
+                    <th rowspan="2" style="width: 40px;">輔<br/>導<br/>室</th>
+                </tr>
+                <tr>
+                    <th style="width: 40px;">年</th>
+                    <th style="width: 40px;">月</th>
+                    <th style="width: 40px;">日</th>
+                </tr>`;
+
+            studentLogs.forEach(log => {
+                const d = new Date(log.date);
+                const rocYear = d.getFullYear() - 1911;
+                const month = d.getMonth() + 1;
+                const day = d.getDate();
+                
+                let displayGrade = log.grade || '';
+                if(displayGrade.length > 1) displayGrade = displayGrade.charAt(0);
+
+                let targetStr = log.notifiedParties?.length ? log.notifiedParties[0] : '學生';
+                if(targetStr === '母' || targetStr === '父') {} 
+                else targetStr = targetStr.split('').join('<br/>');
+
+                let contentPrefix = log.incidentCategories?.length ? `<strong>【${log.incidentCategories.join('、')}】</strong><br/>` : '';
+                const contentText = log.content.replace(/\n/g, '<br/>');
+
+                htmlContent += `
+                <tr>
+                    <td>${displayGrade}</td>
+                    <td>${rocYear}</td>
+                    <td>${month}</td>
+                    <td>${day}</td>
+                    <td style="line-height: 1.2;">${targetStr}</td>
+                    <td class="content-cell">${contentPrefix}${contentText}</td>
+                    <td></td>
+                    <td></td>
+                </tr>`;
+            });
+
+            htmlContent += `</table>`;
+            if (index < keys.length - 1) {
+                htmlContent += `<div class="page-break"></div>`;
+            }
+        });
+
+        htmlContent += `</body></html>`; 
+        
+        const printWindow = window.open('', '_blank');
+        if (printWindow) {
+            printWindow.document.write(htmlContent);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+                printWindow.print();
+            }, 500);
+        } else {
+            alert('彈出視窗被阻擋了！請允許此網站在新視窗中開啟。');
+        }
+      };
+
+      const handleSaveAsTemplate = () => { if(!contactDraft.trim()) return alert('請先在下方編輯區輸入內容！'); const confirmMsg = prompt('請確認要儲存的語錄內容\n(建議移除開頭稱呼，以利日後重複套用)：', contactDraft); if(confirmMsg && confirmMsg.trim()) { const newTemplates = {...templates}; if(!newTemplates[contactCategory]) newTemplates[contactCategory] = []; newTemplates[contactCategory].push(confirmMsg.trim()); setTemplates(newTemplates); alert(`✅ 已成功將此內容加入「${contactCategory}」的常用語錄中！`); setContactSelectedTemplateIdx(String(newTemplates[contactCategory].length - 1)); } };
+      const handleGradeChange = (e, isEdit = false) => { const val = e.target.value; if (val === 'custom_new_grade') { const newGrade = prompt('請輸入「新年級/班級」的名稱（例如：八上、高一忠）：'); if (newGrade && newGrade.trim()) { const trimmed = newGrade.trim(); if (!gradeOptions.includes(trimmed)) { setGradeOptions([...gradeOptions, trimmed]); } if (isEdit) setEditingLog({...editingLog, grade: trimmed}); else setNewLog({...newLog, grade: trimmed}); } } else { if (isEdit) setEditingLog({...editingLog, grade: val}); else setNewLog({...newLog, grade: val}); } };
+
+      const macaronTabs = [
+        { id: 'guide', icon: BookOpen, label: '說明', bg: '#D5E8D4' },
+        { id: 'add', icon: Plus, label: '撰寫', bg: '#FFB7B2' },
+        { id: 'contact', icon: MessageCircle, label: '聯繫', bg: '#FFDAC1' },
+        { id: 'list', icon: FileText, label: '閱覽', bg: '#B5EAD7' },
+        { id: 'export', icon: Download, label: '匯出', bg: '#FFF5BA' },
+        { id: 'settings', icon: Settings, label: '設定', bg: '#C7CEEA' }
+      ];
+
+
+      if (!isAuthorized) {
+        return (
+          <div className="min-h-screen bg-[#F4EDE4] text-[#3E2C20] flex items-center justify-center p-4">
+            <div className="w-full max-w-md bg-[#FFFBF5] border-[4px] border-[#5C3A21] rounded-3xl p-8 shadow-[8px_8px_0_#5C3A21] animate-fade-in text-center relative overflow-hidden">
+              <div className="mx-auto w-20 h-20 bg-[#FFDAC1] border-[3px] border-[#5C3A21] rounded-full flex items-center justify-center shadow-[4px_4px_0_#5C3A21] mb-6">
+                 <Lock size={36} className="text-[#5C3A21]" />
+              </div>
+              <h1 className="text-2xl font-black text-[#5C3A21] tracking-widest mb-2">專屬輔導手札</h1>
+              <p className="text-[#8C7A6B] font-bold mb-8">此系統為私人專用，請輸入通行碼解鎖</p>
+              
+              <form onSubmit={handleLogin} className="space-y-6 relative z-10">
+                <div>
+                  <input 
+                    type="password" 
+                    value={passcodeInput} 
+                    onChange={e => {
+                      setPasscodeInput(e.target.value);
+                      setPasscodeError(false);
+                    }}
+                    disabled={isChecking}
+                    placeholder="請輸入通行碼..." 
+                    className={`w-full text-center tracking-widest text-lg p-4 bg-white border-[3px] rounded-2xl font-bold shadow-[inset_2px_2px_5px_rgba(0,0,0,0.05)] focus:outline-none transition-colors ${passcodeError ? 'border-red-500 bg-red-50 focus:border-red-500 text-red-600' : 'border-[#5C3A21] focus:border-[#FFB7B2]'} ${isChecking ? 'opacity-50 cursor-not-allowed' : ''}`}
+                    autoFocus
+                  />
+                  {passcodeError && <p className="text-red-500 font-bold mt-2 animate-bounce">❌ 通行碼錯誤，請再試一次</p>}
+                </div>
+                
+                <button 
+                  type="submit" 
+                  disabled={isChecking || !passcodeInput} 
+                  className={`w-full py-4 bg-[#5C3A21] text-[#FFFBF5] font-black text-xl tracking-widest rounded-2xl shadow-[4px_4px_0_#3E2C20] flex justify-center items-center gap-2 transition-all ${isChecking ? 'opacity-70 cursor-not-allowed translate-y-1 translate-x-1 shadow-none' : 'active:shadow-none active:translate-y-1 active:translate-x-1 hover:bg-[#4A2E1A]'}`}
+                >
+                  {isChecking ? <Loader2 size={24} className="animate-spin" /> : <KeyRound size={24} />} 
+                  {isChecking ? '驗證中...' : '解鎖進入'}
+                </button>
+              </form>
+            </div>
+          </div>
+        );
+      }
+
+      return (
+        <div className="min-h-screen text-[#3E2C20] font-sans selection:bg-[#D5C8BA] selection:text-[#3E2C20] flex flex-col relative">
+          
+          {/* 驚喜模組一：上工前的隨機冷笑話 */}
+          {showWelcomeJoke && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#3E2C20]/80 backdrop-blur-sm p-4 animate-fade-in">
+              <div className="bg-[#FFFBF5] border-[4px] border-[#5C3A21] w-full max-w-sm rounded-[32px] flex flex-col shadow-[8px_8px_0_#5C3A21] transform transition-transform">
+                <div className="p-6 text-center">
+                  <div className="text-6xl mb-5 animate-bounce-gentle">🤣</div>
+                  <h3 className="font-black text-2xl text-[#5C3A21] mb-5 tracking-wide">老師，上工前笑一下吧！</h3>
+                  <div className="bg-[#F4EDE4] p-5 rounded-2xl border-[3px] border-[#D5C8BA] text-left">
+                    <p className="text-[#5C4535] text-lg font-bold whitespace-pre-line leading-relaxed">
+                      {randomJokeText}
+                    </p>
+                  </div>
+                </div>
+                <div className="p-5 border-t-[3px] border-[#D5C8BA] flex justify-center bg-[#EADDCE] rounded-b-[28px]">
+                  <button onClick={() => setShowWelcomeJoke(false)} className="w-full py-3.5 bg-[#5C3A21] text-[#FFFBF5] font-black text-xl tracking-widest rounded-xl shadow-[4px_4px_0_#3E2C20] active:shadow-none active:translate-y-1 active:translate-x-1 transition-all">
+                    好哦，準備上工！💪
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 驚喜模組二：下班午茶慰勞 */}
+          {showCoffeeBreak && (
+            <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#3E2C20]/80 backdrop-blur-sm p-4 animate-fade-in">
+              <div className="bg-[#FFFBF5] border-[4px] border-[#5C3A21] w-full max-w-sm rounded-[32px] flex flex-col shadow-[8px_8px_0_#5C3A21] transform transition-transform text-center">
+                <div className="p-6">
+                  {!selectedTreat ? (
+                    <>
+                      <h3 className="font-black text-2xl text-[#5C3A21] mb-2 tracking-wide">老師，休息一下！</h3>
+                      <p className="text-[#8C7A6B] font-bold text-sm mb-5">請選擇一份今日的下午茶套餐來犒賞自己吧：</p>
+                      <div className="flex flex-col gap-3">
+                        {currentTreatOptions.map((treat, idx) => (
+                          <button key={idx} onClick={() => setSelectedTreat(treat)} className="py-3 px-4 bg-white border-[2.5px] border-[#5C3A21] rounded-xl font-bold text-[#5C3A21] shadow-[3px_3px_0_#D5C8BA] active:shadow-none active:translate-y-1 active:translate-x-1 flex items-center gap-3 transition-all hover:bg-[#FFDAC1]">
+                            <span className="text-2xl">{treat.icon}</span> <span className="flex-1 text-left">{treat.name}</span>
+                          </button>
+                        ))}
+                      </div>
+                    </>
+                  ) : (
+                    <div className="py-4 animate-fade-in">
+                      <div className="text-7xl mb-4 animate-bounce-gentle">{selectedTreat.icon}</div>
+                      <h3 className="font-black text-2xl text-[#5C3A21] mb-3">請享用您的<br/>{selectedTreat.name}！</h3>
+                      <p className="text-[#8C7A6B] font-bold leading-relaxed px-2">
+                        {selectedTreat.msg}<br/><br/>{currentCheer}
+                      </p>
+                    </div>
+                  )}
+                </div>
+                <div className="p-5 border-t-[3px] border-[#D5C8BA] flex justify-center bg-[#EADDCE] rounded-b-[28px]">
+                  {selectedTreat ? (
+                    <button onClick={() => { setShowCoffeeBreak(false); setTimeout(() => setSelectedTreat(null), 300); }} className="w-full py-3.5 bg-[#C84B31] text-[#FFFBF5] font-black text-xl tracking-widest rounded-xl shadow-[4px_4px_0_#8A2E1B] active:shadow-none active:translate-y-1 active:translate-x-1 transition-all">
+                      謝謝，我充飽電了 🥰
+                    </button>
+                  ) : (
+                    <button onClick={() => setShowCoffeeBreak(false)} className="w-full py-3.5 bg-gray-400 text-white font-black text-xl tracking-widest rounded-xl shadow-[4px_4px_0_gray] active:shadow-none active:translate-y-1 active:translate-x-1 transition-all">
+                      先不用，繼續奮鬥
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 💖 驚喜模組三：贊助作者彈出視窗 */}
+          {showSponsorModal && (
+            <div className="fixed inset-0 z-[110] flex items-center justify-center bg-[#3E2C20]/80 backdrop-blur-sm p-4 animate-fade-in">
+              <div className="bg-[#FFFBF5] border-[4px] border-[#5C3A21] w-full max-w-sm rounded-[32px] flex flex-col shadow-[8px_8px_0_#5C3A21] transform transition-transform text-center relative overflow-hidden">
+                
+                <button onClick={() => setShowSponsorModal(false)} className="absolute top-4 right-4 p-1 bg-white border-[2.5px] border-[#5C3A21] rounded-lg shadow-[2px_2px_0_#5C3A21] active:translate-y-px active:shadow-none transition-all text-[#5C3A21]">
+                  <X size={20}/>
+                </button>
+                
+                <div className="p-8 pb-6">
+                  <div className="text-6xl mb-4 animate-bounce-gentle">🎁☕</div>
+                  <h3 className="font-black text-2xl text-[#5C3A21] mb-2 tracking-wide flex items-center justify-center gap-2">
+                    <Heart className="text-[#C84B31] fill-[#C84B31]"/> 真實餵食創作者
+                  </h3>
+                  <p className="text-[#8C7A6B] font-bold text-sm leading-relaxed mb-4">
+                    不收金錢斗內，只收暖暖小心意！<br/>
+                    如果您覺得系統好用，歡迎用 <b>LINE 禮物</b>、<b>全家</b> 或 <b>7-11</b> 送我真實的咖啡或可頌！🥐
+                  </p>
+                  
+                  <div className="bg-white border-[3px] border-dashed border-[#D5C8BA] rounded-2xl p-3 mb-3 shadow-sm text-left">
+                    <h4 className="font-black text-[#5C3A21] mb-1 text-[13px]">🎈 餵食防呆三部曲：</h4>
+                    <ol className="text-[13px] font-bold text-[#8C7A6B] space-y-0.5 ml-4 list-decimal leading-tight">
+                      <li>挑選飲品：在超商 APP 或 LINE 禮物挑選。</li>
+                      <li>取得憑證：選擇「<b className="text-[#C84B31]">買給自己</b>」將兌換條碼<b className="text-[#C84B31]">截圖</b>(或複製連結)。</li>
+                      <li>傳送驚喜：點擊下方按鈕，分享給創作者！</li>
+                    </ol>
+                  </div>
+
+                  <div className="flex flex-col gap-3">
+                     <a href="https://giftshop-tw.line.me/" target="_blank" rel="noopener noreferrer" className="w-full py-3 bg-[#FFB7B2] border-[2.5px] border-[#5C3A21] text-[#5C3A21] font-black rounded-xl shadow-[3px_3px_0_#5C3A21] active:shadow-none active:translate-y-1 active:translate-x-1 transition-all text-sm flex justify-center items-center gap-2 cursor-pointer decoration-transparent">
+                       🎁 前往 LINE 禮物挑選
+                     </a>
+                     
+                     <a href="https://page.line.me/689wxgml" target="_blank" rel="noopener noreferrer" className="w-full py-3 bg-[#FFF5BA] border-[2.5px] border-[#5C3A21] text-[#5C3A21] font-black rounded-xl shadow-[3px_3px_0_#5C3A21] active:shadow-none active:translate-y-1 active:translate-x-1 transition-all text-sm flex justify-center items-center gap-2 cursor-pointer decoration-transparent">
+                       💬 與創作者分享你的心意和截圖/連結
+                     </a>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 頂部導覽列 */}
+          <header className="sticky top-0 z-30 pt-6 pb-4 px-4 border-b-4 border-[#D5C8BA] bg-[#F4EDE4]/95 backdrop-blur-md shadow-sm">
+            <div className="max-w-4xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+              
+              <div className="flex items-center gap-3 shrink-0 w-full md:w-auto justify-between md:justify-start">
+                <h1 className="text-2xl font-black text-[#3E2C20] tracking-widest flex items-center gap-3">
+                  <div className="w-11 h-11 bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-xl grid grid-cols-2 gap-1 p-1 shadow-[4px_4px_0_#5C3A21] shrink-0 transition-transform hover:scale-105">
+                    <div className="rounded-full bg-[#FFB7B2] border-[1.5px] border-[#5C3A21]"></div>
+                    <div className="rounded-full bg-[#B5EAD7] border-[1.5px] border-[#5C3A21]"></div>
+                    <div className="rounded-full bg-[#FFF5BA] border-[1.5px] border-[#5C3A21]"></div>
+                    <div className="rounded-full bg-[#C7CEEA] border-[1.5px] border-[#5C3A21]"></div>
+                  </div>
+                  親師聯絡&輔導手札
+                </h1>
+                <button onClick={handleOpenCoffeeBreak} className="flex items-center gap-2 px-3 py-1.5 bg-[#FFFBF5] border-2 border-[#5C3A21] rounded-lg shadow-[3px_3px_0_#5C3A21] active:translate-y-1 active:translate-x-1 active:shadow-none transition-all text-[#5C3A21] font-bold text-sm">
+                  <Coffee size={16} /> 休息
+                </button>
+              </div>
+
+              <nav className="flex gap-2 w-full md:w-auto overflow-x-auto custom-scrollbar pb-2 pt-1 px-1">
+                {macaronTabs.map(tab => (
+                  <button
+                    key={tab.id}
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`shrink-0 flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-[15px] tracking-wide macaron-btn ${activeTab === tab.id ? 'macaron-btn-active' : 'macaron-btn-idle'}`}
+                    style={{ backgroundColor: tab.bg }}
+                  >
+                    <tab.icon size={18} strokeWidth={2.5} />
+                    {tab.label}
+                  </button>
+                ))}
+              </nav>
+
+            </div>
+          </header>
+
+          <main className="flex-1 max-w-4xl w-full mx-auto p-4 pb-12 space-y-6">
+            
+            {/* 說明分頁 */}
+            {activeTab === 'guide' && (
+              <div className="space-y-6 animate-fade-in">
+                <div className="bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-2xl p-6 shadow-[6px_6px_0_#5C3A21]">
+                  <h2 className="text-xl font-bold mb-6 flex items-center gap-2 text-[#5C3A21] border-b-2 border-[#D5C8BA] pb-3">
+                    <Lightbulb className="text-[#C84B31]" /> 系統簡介與操作指南
+                  </h2>
+                  
+                  {/* 🎨 四格漫畫風格說明 */}
+                  <div className="border-[4px] border-[#5C3A21] rounded-2xl bg-[#5C3A21] p-1.5 shadow-[6px_6px_0_#D5C8BA] mb-6 overflow-hidden">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 rounded-xl overflow-hidden bg-[#5C3A21]">
+                      
+                      <div className="bg-[#FFFBF5] relative h-full flex flex-col transition-transform hover:scale-[1.02]">
+                        <div className="absolute top-0 left-0 bg-[#FFB7B2] border-b-[3px] border-r-[3px] border-[#5C3A21] px-3 py-1 font-black text-[#5C3A21] rounded-br-xl z-10 shadow-sm">1. 撰寫</div>
+                        <div className="p-5 pt-12 flex-1 flex flex-col items-center justify-center bg-[#FFB7B2]/20">
+                          <div className="w-14 h-14 bg-white border-[3px] border-[#5C3A21] rounded-full flex items-center justify-center text-3xl shadow-[3px_3px_0_#5C3A21] mb-3 transform -rotate-6">📝</div>
+                          <p className="text-[15px] text-[#5C4535] font-bold leading-relaxed text-center">登記學生偶發事件、一般班務或聯繫紀錄。<br/>選擇「重大事件」還能勾選詳細分類喔！</p>
+                        </div>
+                      </div>
+                      
+                      <div className="bg-[#FFFBF5] relative h-full flex flex-col transition-transform hover:scale-[1.02]">
+                        <div className="absolute top-0 left-0 bg-[#FFDAC1] border-b-[3px] border-r-[3px] border-[#5C3A21] px-3 py-1 font-black text-[#5C3A21] rounded-br-xl z-10 shadow-sm">2. 聯繫</div>
+                        <div className="p-5 pt-12 flex-1 flex flex-col items-center justify-center bg-[#FFDAC1]/30">
+                          <div className="w-14 h-14 bg-white border-[3px] border-[#5C3A21] rounded-full flex items-center justify-center text-3xl shadow-[3px_3px_0_#5C3A21] mb-3 transform rotate-6">💬</div>
+                          <p className="text-[15px] text-[#5C4535] font-bold leading-relaxed text-center">豐富語錄範本！支援逐一專屬或合併匿名發送，<br/>發送後系統將自動為您建檔。</p>
+                        </div>
+                      </div>
+
+                      <div className="bg-[#FFFBF5] relative h-full flex flex-col transition-transform hover:scale-[1.02]">
+                        <div className="absolute top-0 left-0 bg-[#B5EAD7] border-b-[3px] border-r-[3px] border-[#5C3A21] px-3 py-1 font-black text-[#5C3A21] rounded-br-xl z-10 shadow-sm">3. 閱覽</div>
+                        <div className="p-5 pt-12 flex-1 flex flex-col items-center justify-center bg-[#B5EAD7]/30">
+                          <div className="w-14 h-14 bg-white border-[3px] border-[#5C3A21] rounded-full flex items-center justify-center text-3xl shadow-[3px_3px_0_#5C3A21] mb-3 transform -rotate-3">🗂️</div>
+                          <p className="text-[15px] text-[#5C4535] font-bold leading-relaxed text-center">隨時查看、修改或刪除紀錄。<br/>一鍵將紀錄匯出成 Excel 全班總表。</p>
+                        </div>
+                      </div>
+
+                      <div className="bg-[#FFFBF5] relative h-full flex flex-col transition-transform hover:scale-[1.02]">
+                        <div className="absolute top-0 left-0 bg-[#C7CEEA] border-b-[3px] border-r-[3px] border-[#5C3A21] px-3 py-1 font-black text-[#5C3A21] rounded-br-xl z-10 shadow-sm">4. 匯出</div>
+                        <div className="p-5 pt-12 flex-1 flex flex-col items-center justify-center bg-[#C7CEEA]/30">
+                          <div className="w-14 h-14 bg-white border-[3px] border-[#5C3A21] rounded-full flex items-center justify-center text-3xl shadow-[3px_3px_0_#5C3A21] mb-3 transform rotate-3">🖨️</div>
+                          <p className="text-[15px] text-[#5C4535] font-bold leading-relaxed text-center">期末神器！選好學生後按全選匯出，<br/>系統為您產生完美排版與自動換頁的輔導表！</p>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <div className="p-4 bg-[#FFF5BA] border-[2px] border-[#5C3A21] rounded-xl flex gap-3 items-start shadow-sm">
+                    <AlertTriangle className="text-[#C84B31] shrink-0 mt-0.5" />
+                    <p className="text-sm font-bold text-[#5C4535]">
+                      <span className="text-[#C84B31]">⚠️ 重要提醒：</span><br/>
+                      這是一個「無後台、純前端」的輕量系統。您的手札資料完全儲存在「目前的瀏覽器」中（保障絕對隱私）。<br/>
+                      但也因此，若您<b className="text-[#5C3A21]">清除瀏覽器快取</b>，資料將會消失。請務必定期到「設定」分頁使用<b className="text-[#5C3A21]">下載備份 JSON</b> 功能！
+                    </p>
+                  </div>
+                  
+                  {/* 贊助按鈕 */}
+                  <div className="mt-6 pt-5 border-t-2 border-dashed border-[#D5C8BA] flex justify-end">
+                    <button onClick={() => setShowSponsorModal(true)} className="flex items-center gap-2 px-5 py-3 min-h-[52px] text-lg bg-white border-[2.5px] border-[#5C3A21] rounded-xl text-[#C84B31] font-bold shadow-[3px_3px_0_#D5C8BA] active:shadow-none active:translate-y-1 active:translate-x-1 transition-all hover:bg-[#FFB7B2]/20">
+                      <Heart size={20} className="fill-[#C84B31]"/> 喜歡這個系統嗎？
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 聯繫分頁 */}
+            {activeTab === 'contact' && (
+              <div className="space-y-6 animate-fade-in">
+                <div className="bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-2xl p-6 shadow-[6px_6px_0_#5C3A21]">
+                  <h2 className="text-xl font-bold mb-5 flex items-center gap-2 text-[#5C3A21] border-b-2 border-[#D5C8BA] pb-3">
+                    <MessageCircle /> 快速親師聯繫
+                  </h2>
+                  <div className="space-y-5">
+                    <div>
+                      <label className="block text-base font-bold text-[#5C4535] mb-2">通知對象 (選填)：</label>
+                      <button onClick={() => openStudentModal('contact')} className="w-full bg-white border-[2.5px] border-[#5C3A21] p-3 min-h-[56px] text-lg rounded-xl text-left font-bold shadow-[3px_3px_0_#D5C8BA] active:shadow-none active:translate-y-1 active:translate-x-1 flex justify-between items-center transition-all">
+                        <span className={contactSeat ? 'text-[#5C3A21]' : 'text-gray-400'}>
+                          {contactSeat ? `${contactSeat}號 ${contactSeat.split(', ').map(s => roster[s] || '').join(', ')}` : '未選擇對象 (將預設為全班)'}
+                        </span>
+                        <Users size={20} />
+                      </button>
+                    </div>
+
+                    {isMulti && (
+                      <div className="bg-[#FFF5BA]/40 border-[2.5px] border-[#FFF5BA] rounded-xl p-5 shadow-sm animate-fade-in">
+                        <label className="block text-base font-bold text-[#5C4535] mb-3 flex items-center gap-2">
+                          <ListChecks size={20}/> 多人發送模式選擇：
+                        </label>
+                        <div className="flex flex-col sm:flex-row gap-3">
+                          <button onClick={() => handleModeChange('queue')} className={`flex-1 py-4 px-3 min-h-[56px] rounded-xl border-[2.5px] font-bold transition-all text-[16px] flex items-center justify-center gap-2 ${multiSendMode === 'queue' ? 'bg-[#FFB7B2] border-[#5C3A21] text-[#5C3A21] shadow-[3px_3px_0_#5C3A21] -translate-y-1' : 'bg-white border-[#D5C8BA] text-gray-500 hover:border-[#5C3A21]'}`}>
+                            <ArrowRight size={20}/> 逐一專屬發送 (推薦)
+                          </button>
+                          <button onClick={() => handleModeChange('batch')} className={`flex-1 py-4 px-3 min-h-[56px] rounded-xl border-[2.5px] font-bold transition-all text-[16px] flex items-center justify-center gap-2 ${multiSendMode === 'batch' ? 'bg-[#B5EAD7] border-[#5C3A21] text-[#5C3A21] shadow-[3px_3px_0_#5C3A21] -translate-y-1' : 'bg-white border-[#D5C8BA] text-gray-500 hover:border-[#5C3A21]'}`}>
+                            <Users size={20}/> 合併匿名發送
+                          </button>
+                        </div>
+                        
+                        {multiSendMode === 'queue' && (
+                          <div className="mt-5 pt-4 border-t-2 border-dashed border-[#D5C8BA] flex flex-wrap justify-between items-center gap-3">
+                            <span className="font-bold text-[#C84B31] text-base flex items-center gap-1.5">
+                              進度 {queueIndex + 1} / {selectedSeatsArray.length} ➜ 目前載入：<span className="bg-white px-2 py-1 rounded border-2 border-[#C84B31]">{roster[selectedSeatsArray[queueIndex]]}</span>
+                            </span>
+                            <button onClick={handleNextQueue} disabled={isLastInQueue} className="text-sm px-4 py-2 min-h-[48px] bg-white border-[2.5px] border-[#5C3A21] rounded-xl text-[#5C3A21] font-bold shadow-[2px_2px_0_#5C3A21] active:shadow-none active:translate-y-px disabled:opacity-50 disabled:cursor-not-allowed">
+                              跳過此人
+                            </button>
+                          </div>
+                        )}
+
+                        {multiSendMode === 'batch' && (
+                          <p className="mt-4 pt-3 text-[14px] font-bold text-[#8C7A6B] border-t-2 border-dashed border-[#D5C8BA] leading-relaxed">
+                            💡 提示：草稿將套用統一代稱以保護隱私。按下發送後，系統會自動在背景為這 {selectedSeatsArray.length} 位學生「個別」建立獨立的聯繫紀錄。
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                      <div className="relative">
+                        <label className="block text-base font-bold text-[#5C4535] mb-2">語錄分類：</label>
+                        <select value={contactCategory} onChange={handleCategoryChange} className="w-full bg-white border-[2.5px] border-[#5C3A21] p-3 min-h-[56px] text-lg rounded-xl font-bold shadow-[3px_3px_0_#D5C8BA] focus:outline-none focus:ring-2 focus:ring-[#FFB7B2] appearance-none cursor-pointer">
+                          {Object.keys(templates).map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                          <option value="custom_new_category">+ 新增自訂分類</option>
+                        </select>
+                        <div className="absolute right-4 top-11 text-[#5C3A21] pointer-events-none text-sm">▼</div>
+                      </div>
+                      <div className="relative">
+                        <label className="block text-base font-bold text-[#5C4535] mb-2">選擇範本 (自動帶入對象)：</label>
+                        <select value={contactSelectedTemplateIdx} onChange={handleSelectContactTemplate} className="w-full bg-white border-[2.5px] border-[#5C3A21] p-3 min-h-[56px] text-lg rounded-xl font-bold shadow-[3px_3px_0_#D5C8BA] focus:outline-none focus:ring-2 focus:ring-[#FFB7B2] appearance-none cursor-pointer">
+                          <option value="">-- 請選擇範本 --</option>
+                          {templates[contactCategory]?.map((t, i) => <option key={i} value={i}>{t.substring(0, 15)}...</option>)}
+                        </select>
+                        <div className="absolute right-4 top-11 text-[#5C3A21] pointer-events-none text-sm">▼</div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-base font-bold text-[#5C4535] mb-2">訊息內容草稿 (可自由編輯)：</label>
+                      <textarea 
+                        value={contactDraft} 
+                        onChange={e => setContactDraft(e.target.value)}
+                        className="w-full h-56 bg-[#FFFBF5] border-[2.5px] border-[#5C3A21] p-4 text-lg rounded-xl font-medium leading-relaxed shadow-[inset_2px_2px_5px_rgba(0,0,0,0.05)] focus:outline-none focus:ring-2 focus:ring-[#FFB7B2]"
+                        placeholder="請選擇範本或直接在此輸入文字..."
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                       <button onClick={() => handleCopyAndSaveLog(false)} className="w-full py-4 min-h-[56px] bg-[#FFF5BA] border-[2.5px] border-[#5C3A21] text-[#5C3A21] font-bold rounded-xl shadow-[4px_4px_0_#5C3A21] active:shadow-none active:translate-y-1 active:translate-x-1 flex justify-center items-center gap-2 transition-all text-[17px]">
+                         {isCopied ? <CheckCircle2 size={20} className="text-green-600"/> : <Copy size={20} />} 
+                         {isCopied ? '已複製' : `純複製並建檔${btnSuffix}`}
+                       </button>
+                       <button onClick={handleSendToLine} className="w-full py-4 min-h-[56px] bg-[#B5EAD7] border-[2.5px] border-[#5C3A21] text-[#5C3A21] font-bold rounded-xl shadow-[4px_4px_0_#5C3A21] active:shadow-none active:translate-y-1 active:translate-x-1 flex justify-center items-center gap-2 transition-all text-[17px]">
+                         <Send size={20} /> 發送至 LINE{btnSuffix}
+                       </button>
+                       <button onClick={handleSendToLineOA} className="w-full py-4 min-h-[56px] bg-[#C7CEEA] border-[2.5px] border-[#5C3A21] text-[#5C3A21] font-bold rounded-xl shadow-[4px_4px_0_#5C3A21] active:shadow-none active:translate-y-1 active:translate-x-1 flex justify-center items-center gap-2 transition-all text-[17px]">
+                         <MessageSquare size={20} /> 發送至 LINE @{btnSuffix}
+                       </button>
+                       <button onClick={handleSendToSMS} className="w-full py-4 min-h-[56px] bg-[#FFDAC1] border-[2.5px] border-[#5C3A21] text-[#5C3A21] font-bold rounded-xl shadow-[4px_4px_0_#5C3A21] active:shadow-none active:translate-y-1 active:translate-x-1 flex justify-center items-center gap-2 transition-all text-[17px]">
+                         <Smartphone size={20} /> 發手機簡訊{btnSuffix}
+                       </button>
+                    </div>
+
+                    <div className="pt-5 border-t-2 border-dashed border-[#D5C8BA] text-right">
+                       <button onClick={handleSaveAsTemplate} className="text-[#C84B31] font-bold text-[16px] flex items-center justify-end gap-1.5 w-full hover:underline py-2">
+                          <Save size={20} /> 將此內容存為「{contactCategory}」的常用語錄
+                       </button>
+                    </div>
+
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 撰寫分頁 */}
+            {activeTab === 'add' && (
+              <form onSubmit={handleAddLog} className="space-y-6 animate-fade-in">
+                <div className="bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-2xl p-5 sm:p-6 shadow-[6px_6px_0_#5C3A21]">
+                  <h2 className="text-xl font-bold mb-5 flex items-center gap-2 text-[#5C3A21] border-b-2 border-[#D5C8BA] pb-3">
+                    <Edit2 /> 新增手札紀錄
+                  </h2>
+                  
+                  <div className="grid grid-cols-2 gap-3 sm:gap-5 mb-5">
+                    <div>
+                      <label className="block text-sm sm:text-base font-bold text-[#5C4535] mb-1.5">日期 *</label>
+                      <input type="date" value={newLog.date} onChange={e => setNewLog({...newLog, date: e.target.value})} className="w-full bg-white border-[2.5px] border-[#5C3A21] px-2 sm:px-3 py-2.5 sm:py-3 min-h-[48px] text-[15px] sm:text-base rounded-xl font-bold shadow-[2px_2px_0_#D5C8BA] outline-none focus:border-[#FFB7B2]" required />
+                    </div>
+                    <div className="relative">
+                      <label className="block text-sm sm:text-base font-bold text-[#5C4535] mb-1.5">節次</label>
+                      <select value={newLog.period} onChange={e => setNewLog({...newLog, period: e.target.value})} className="w-full bg-white border-[2.5px] border-[#5C3A21] px-2 sm:px-3 py-2.5 sm:py-3 min-h-[48px] text-[15px] sm:text-base rounded-xl font-bold shadow-[2px_2px_0_#D5C8BA] appearance-none cursor-pointer outline-none focus:border-[#FFB7B2]">
+                        <option value="">選節次</option>
+                        {periodOptions.map(p => <option key={p} value={p}>{p}</option>)}
+                      </select>
+                      <div className="absolute right-3 top-[38px] text-[#5C3A21] pointer-events-none text-xs sm:text-sm">▼</div>
+                    </div>
+                    <div className="relative">
+                      <label className="block text-sm sm:text-base font-bold text-[#5C4535] mb-1.5">年級/班級</label>
+                      <select value={newLog.grade} onChange={(e) => handleGradeChange(e, false)} className="w-full bg-white border-[2.5px] border-[#5C3A21] px-2 sm:px-3 py-2.5 sm:py-3 min-h-[48px] text-[15px] sm:text-base rounded-xl font-bold shadow-[2px_2px_0_#D5C8BA] appearance-none cursor-pointer outline-none focus:border-[#FFB7B2]">
+                        {gradeOptions.map(g => <option key={g} value={g}>{g}</option>)}
+                        <option value="custom_new_grade">+ 自訂</option>
+                      </select>
+                      <div className="absolute right-3 top-[38px] text-[#5C3A21] pointer-events-none text-xs sm:text-sm">▼</div>
+                    </div>
+                    <div>
+                      <label className="block text-sm sm:text-base font-bold text-[#5C4535] mb-1.5">選擇對象 *</label>
+                      <button type="button" onClick={() => openStudentModal('new')} className="w-full bg-white border-[2.5px] border-[#5C3A21] px-2 sm:px-3 py-2.5 sm:py-3 min-h-[48px] text-[15px] sm:text-base rounded-xl text-left font-bold shadow-[2px_2px_0_#D5C8BA] flex justify-between items-center cursor-pointer active:translate-y-px active:shadow-none transition-all">
+                        <span className={newLog.seatNumber ? 'text-[#5C3A21] truncate mr-1' : 'text-gray-400 truncate mr-1'}>{newLog.seatNumber ? `${newLog.seatNumber}號 (${newLog.student})` : '點此選擇'}</span>
+                        <Users size={18} className="shrink-0" />
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="mb-5">
+                    <label className="block text-sm sm:text-base font-bold text-[#5C4535] mb-2.5">紀錄類型</label>
+                    <div className="flex flex-wrap gap-4 sm:gap-6">
+                      <label className="flex items-center gap-2 cursor-pointer p-1.5 -ml-1.5 rounded-lg hover:bg-gray-50 transition-colors">
+                        <input type="radio" checked={newLog.type === 'general'} onChange={() => setNewLog({...newLog, type: 'general'})} className="w-5 h-5 accent-[#5C3A21] cursor-pointer" />
+                        <span className="font-bold text-[16px]">一般班務</span>
+                      </label>
+                      <label className="flex items-center gap-2 cursor-pointer p-1.5 rounded-lg hover:bg-gray-50 transition-colors">
+                        <input type="radio" checked={newLog.type === 'incident'} onChange={() => setNewLog({...newLog, type: 'incident'})} className="w-5 h-5 accent-[#C84B31] cursor-pointer" />
+                        <span className="font-bold text-[16px] text-[#C84B31]">重大偶發事件</span>
+                      </label>
+                    </div>
+                  </div>
+
+                  {newLog.type === 'incident' && (
+                    <div className="mb-5 p-4 bg-[#FFB7B2]/20 border-[2.5px] border-[#FFB7B2] rounded-xl">
+                      <label className="block text-sm sm:text-base font-bold text-[#C84B31] mb-3">事件細項 (可複選)</label>
+                      <div className="flex flex-wrap gap-2.5">
+                        {incidentCategoryOptions.map(cat => (
+                          <button type="button" key={cat} onClick={() => toggleCategory(cat, 'new')} className={`px-3 py-2 min-h-[44px] text-sm sm:text-base rounded-xl border-[2.5px] font-bold transition-all ${newLog.incidentCategories.includes(cat) ? 'bg-[#FFB7B2] border-[#5C3A21] text-[#5C3A21] shadow-[2px_2px_0_#5C3A21]' : 'bg-white border-[#D5C8BA] text-gray-500 hover:border-[#5C3A21]'}`}>
+                            {cat}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="mb-5">
+                    <label className="block text-sm sm:text-base font-bold text-[#5C4535] mb-2.5">已通知對象 (選填)</label>
+                    <div className="flex flex-wrap gap-2.5 items-center">
+                      {notifiedOptions.map(party => (
+                        <button type="button" key={party} onClick={() => toggleParty(party, 'new')} className={`px-3 py-2 min-h-[44px] text-sm sm:text-base rounded-xl border-[2.5px] font-bold transition-all ${newLog.notifiedParties.includes(party) ? 'bg-[#B5EAD7] border-[#5C3A21] text-[#5C3A21] shadow-[2px_2px_0_#5C3A21]' : 'bg-white border-[#D5C8BA] text-gray-500 hover:border-[#5C3A21]'}`}>
+                          {party}
+                        </button>
+                      ))}
+                      <div className="flex items-center gap-1.5 pl-2 border-l-[3px] border-dashed border-[#D5C8BA]">
+                        <input type="text" value={customPartyInput} onChange={e => setCustomPartyInput(e.target.value)} placeholder="自訂..." className="w-24 px-2.5 py-2 min-h-[44px] text-sm sm:text-base border-[2.5px] border-[#D5C8BA] rounded-xl outline-none focus:border-[#5C3A21]" />
+                        <button type="button" onClick={(e) => handleAddCustomParty(e, 'new')} className="p-1.5 min-w-[44px] min-h-[44px] bg-[#FFF5BA] border-[2.5px] border-[#5C3A21] rounded-xl flex items-center justify-center shadow-[2px_2px_0_#5C3A21] active:translate-y-px active:shadow-none"><Plus size={18}/></button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mb-5 flex-1 flex flex-col">
+                    <label className="block text-base font-black text-[#5C4535] mb-2">紀錄內容 *</label>
+                    <textarea required value={newLog.content} onChange={e => setNewLog({...newLog, content: e.target.value})} className="w-full min-h-[240px] sm:min-h-[320px] bg-[#FFFBF5] border-[2.5px] border-[#5C3A21] p-4 text-lg rounded-xl font-medium leading-relaxed shadow-[inset_2px_2px_5px_rgba(0,0,0,0.05)] focus:outline-none focus:ring-2 focus:ring-[#FFB7B2] resize-y" placeholder="請詳述發生事件或輔導內容..." />
+                  </div>
+
+                  <div className="mb-7 flex flex-row items-center justify-end gap-3 border-t-2 border-dashed border-[#D5C8BA] pt-4">
+                    <label className="text-sm font-bold text-[#5C4535] whitespace-nowrap">紀錄教師/導師簽名 *</label>
+                    <input type="text" value={newLog.teacher} onChange={e => setNewLog({...newLog, teacher: e.target.value})} className="w-28 sm:w-40 bg-white border-[2px] border-[#5C3A21] px-2 py-1.5 min-h-[40px] rounded-lg font-bold shadow-[2px_2px_0_#D5C8BA] signature-text text-[16px] text-center outline-none focus:border-[#FFB7B2]" required />
+                  </div>
+
+                  <button type="submit" className="w-full py-4 min-h-[60px] bg-[#5C3A21] text-[#FFFBF5] font-black text-xl tracking-widest rounded-xl shadow-[4px_4px_0_#3E2C20] active:shadow-none active:translate-y-1 active:translate-x-1 flex justify-center items-center gap-2 transition-all hover:bg-[#4A2E1A]">
+                    <Save size={24} /> 儲存紀錄
+                  </button>
+                </div>
+              </form>
+            )}
+
+            {/* 閱覽分頁 */}
+            {activeTab === 'list' && (
+              <div className="space-y-6 animate-fade-in">
+                
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <div className="relative flex-1">
+                    <div className="absolute left-4 top-4 text-[#5C3A21] pointer-events-none">
+                       <Filter size={24} />
+                    </div>
+                    <select 
+                      value={filterSeat} 
+                      onChange={e => setFilterSeat(e.target.value)} 
+                      className="w-full pl-12 pr-10 py-3 min-h-[56px] text-lg bg-white border-[2.5px] border-[#5C3A21] rounded-xl font-bold shadow-[3px_3px_0_#D5C8BA] focus:outline-none focus:ring-2 focus:ring-[#B5EAD7] appearance-none cursor-pointer"
+                    >
+                      <option value="">-- 顯示全班紀錄 --</option>
+                      {seatOptions.filter(seat => roster[seat]).map(seat => (
+                        <option key={seat} value={seat}>{seat}號 {roster[seat]}</option>
+                      ))}
+                    </select>
+                    <div className="absolute right-4 top-5 text-[#5C3A21] pointer-events-none text-sm">▼</div>
+                  </div>
+                  {filterSeat && (
+                    <button onClick={() => setFilterSeat('')} className="px-5 py-3 min-h-[56px] bg-[#FFB7B2] border-[2.5px] border-[#5C3A21] rounded-xl font-bold shadow-[3px_3px_0_#5C3A21] active:shadow-none active:translate-y-1 active:translate-x-1 text-[17px] transition-all whitespace-nowrap">清除篩選</button>
+                  )}
+                  <button onClick={handleExportExcel} className="px-5 py-3 min-h-[56px] bg-[#B5EAD7] border-[2.5px] border-[#5C3A21] rounded-xl font-bold shadow-[3px_3px_0_#5C3A21] active:shadow-none active:translate-y-1 active:translate-x-1 text-[17px] transition-all hover:bg-[#9ED4C2] whitespace-nowrap flex items-center justify-center gap-2">
+                    <FileSpreadsheet size={20} /> 匯出 CSV (Excel)
+                  </button>
+                </div>
+
+                {logs.length === 0 ? (
+                   <div className="text-center py-16 text-gray-500 font-bold bg-[#FFFBF5] border-[3px] border-dashed border-[#D5C8BA] rounded-2xl">
+                     <FileText size={56} className="mx-auto mb-4 opacity-20" />
+                     目前沒有符合的紀錄
+                   </div>
+                ) : (
+                  <div className="space-y-5">
+                    {logs.filter(log => filterSeat ? log.seatNumber?.split(', ').includes(filterSeat) : true).map(log => (
+                      <div key={log.id} className="bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-2xl p-6 shadow-[4px_4px_0_#5C3A21] transition-transform hover:-translate-y-1 hover:shadow-[6px_6px_0_#5C3A21]">
+                        {editingLog?.id === log.id ? (
+                          <div className="space-y-4">
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                              <input type="date" value={editingLog.date} onChange={e => setEditingLog({...editingLog, date: e.target.value})} className="w-full border-[2.5px] border-[#5C3A21] p-3 min-h-[52px] text-lg rounded-xl font-bold" />
+                              <div className="relative">
+                                <select value={editingLog.period} onChange={e => setEditingLog({...editingLog, period: e.target.value})} className="w-full border-[2.5px] border-[#5C3A21] p-3 min-h-[52px] text-lg rounded-xl font-bold appearance-none cursor-pointer">
+                                  <option value="">無</option>
+                                  {periodOptions.map(p => <option key={p} value={p}>{p}</option>)}
+                                </select>
+                                <div className="absolute right-4 top-4 text-[#5C3A21] pointer-events-none text-sm">▼</div>
+                              </div>
+                            </div>
+                            <button type="button" onClick={() => openStudentModal('edit')} className="w-full text-left p-3 min-h-[52px] text-lg border-[2.5px] border-[#5C3A21] rounded-xl bg-white flex justify-between font-bold shadow-sm">
+                              <span>{editingLog.seatNumber ? `${editingLog.seatNumber}號 (${editingLog.student})` : '選擇學生'}</span><Users size={20}/>
+                            </button>
+                            <textarea value={editingLog.content} onChange={e => setEditingLog({...editingLog, content: e.target.value})} className="w-full h-32 p-4 text-lg border-[2.5px] border-[#5C3A21] rounded-xl bg-white font-medium" />
+                            <div className="flex flex-col sm:flex-row gap-3 pt-2">
+                              <button onClick={handleEditSave} className="flex-1 py-3 min-h-[52px] text-lg bg-[#B5EAD7] border-[2.5px] border-[#5C3A21] rounded-xl font-bold shadow-[2px_2px_0_#5C3A21] active:shadow-none active:translate-y-px">儲存修改</button>
+                              <button onClick={() => setEditingLog(null)} className="flex-1 py-3 min-h-[52px] text-lg bg-gray-200 border-[2.5px] border-gray-400 rounded-xl font-bold shadow-[2px_2px_0_gray] active:shadow-none active:translate-y-px">取消</button>
+                            </div>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="flex justify-between items-start mb-4 border-b-[2.5px] border-dashed border-[#D5C8BA] pb-4">
+                              <div>
+                                <div className="flex items-center gap-3 mb-2">
+                                  <span className="font-black text-xl">{log.seatNumber ? `${log.seatNumber}號` : '全班'} {log.student}</span>
+                                  {log.type === 'incident' && <span className="bg-[#FFB7B2] text-[#C84B31] text-[13px] px-2.5 py-1 rounded-md font-black border-2 border-[#C84B31]">偶發</span>}
+                                </div>
+                                <div className="text-[15px] text-[#8C7A6B] font-bold flex gap-3">
+                                  <span>{log.date} ({getWeekday(log.date)})</span>
+                                  {log.period && <span>{log.period}</span>}
+                                  <span>{log.grade}</span>
+                                </div>
+                              </div>
+                              <div className="flex gap-2">
+                                <button onClick={() => setEditingLog(log)} className="p-3 min-w-[48px] min-h-[48px] bg-[#FFF5BA] border-[2.5px] border-[#5C3A21] rounded-xl flex items-center justify-center shadow-[2px_2px_0_#5C3A21] active:shadow-none active:translate-y-px transition-all"><Edit2 size={18} /></button>
+                                <button onClick={() => handleDelete(log.id)} className="p-3 min-w-[48px] min-h-[48px] bg-[#FFB7B2] border-[2.5px] border-[#5C3A21] rounded-xl flex items-center justify-center shadow-[2px_2px_0_#5C3A21] active:shadow-none active:translate-y-px transition-all"><Trash2 size={18} /></button>
+                              </div>
+                            </div>
+                            
+                            {(log.incidentCategories?.length > 0 || log.notifiedParties?.length > 0) && (
+                              <div className="mb-4 flex flex-wrap gap-2.5">
+                                {log.incidentCategories?.map(cat => <span key={cat} className="text-sm bg-[#FFB7B2]/30 text-[#C84B31] px-3 py-1.5 rounded-lg border-2 border-[#FFB7B2] font-bold">{cat}</span>)}
+                                {log.notifiedParties?.map(party => <span key={party} className="text-sm bg-[#B5EAD7]/50 text-emerald-700 px-3 py-1.5 rounded-lg border-2 border-[#B5EAD7] font-bold">通知: {party}</span>)}
+                              </div>
+                            )}
+
+                            <div className="whitespace-pre-wrap text-[#5C4535] leading-relaxed text-lg mb-5 font-medium">{log.content}</div>
+                            <div className="text-right text-[15px] text-[#8C7A6B] font-bold">
+                              紀錄者：<span className="signature-text text-black text-[22px] ml-1">{log.teacher}</span>
+                            </div>
+                          </>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 匯出分頁 */}
+            {activeTab === 'export' && (
+              <div className="space-y-6 animate-fade-in">
+                <div className="bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-2xl p-6 shadow-[6px_6px_0_#5C3A21]">
+                  <h2 className="text-xl font-bold mb-5 flex items-center gap-2 text-[#5C3A21] border-b-2 border-[#D5C8BA] pb-3">
+                    <FileText /> 匯出輔導紀錄表
+                  </h2>
+                  
+                  <div className="p-4 bg-[#C7CEEA]/20 border-[2px] border-[#C7CEEA] rounded-xl mb-5">
+                    <p className="text-[15px] text-[#5C4535] font-bold leading-relaxed">
+                      ⚠️ <strong className="text-[#C84B31]">iPad 專屬升級</strong>：由於 iPad 版 Word 無法正常開啟網頁轉換的表格，請使用下方的「列印 / 存為 PDF」功能。<br/>
+                      💡 <span className="text-gray-600">在彈出的列印畫面上，直接用兩根手指<b className="text-blue-600">向外撥開放大</b>，即可變成完美的 PDF 存檔或分享！系統會自動依據每位學生「獨立分頁」。</span>
+                    </p>
+                  </div>
+
+                  <div className="border-[2.5px] border-[#D5C8BA] rounded-2xl p-4 sm:p-5 bg-white">
+                    <div className="relative mb-4">
+                      <div className="absolute left-4 top-3.5 text-gray-400 pointer-events-none">
+                         <Filter size={20} />
+                      </div>
+                      <select 
+                        value={wordFilterSeat} 
+                        onChange={e => setWordFilterSeat(e.target.value)} 
+                        className="w-full pl-11 pr-4 py-3 min-h-[48px] text-[16px] bg-gray-50 border-[2px] border-[#5C3A21] rounded-xl font-bold focus:outline-none focus:ring-2 focus:ring-[#C7CEEA] appearance-none cursor-pointer"
+                      >
+                        <option value="">-- 顯示全班紀錄 (若全選將自動每人一頁) --</option>
+                        {seatOptions.filter(seat => roster[seat]).map(seat => (
+                          <option key={seat} value={seat}>{seat}號 {roster[seat]}</option>
+                        ))}
+                      </select>
+                      <div className="absolute right-4 top-4 text-[#5C3A21] pointer-events-none text-sm">▼</div>
+                    </div>
+
+                    <div className="flex justify-between items-center mb-3 pb-3 border-b-2 border-dashed border-gray-200">
+                      <h4 className="font-black text-[16px] text-[#5C3A21]">請勾選要匯出的紀錄：</h4>
+                      <div className="space-x-2">
+                        <button onClick={() => {
+                          const filteredIds = logs.filter(log => wordFilterSeat ? log.seatNumber?.split(', ').includes(wordFilterSeat) : true).map(l => l.id);
+                          setSelectedForExport(filteredIds);
+                        }} className="px-3 py-2 min-h-[40px] text-sm bg-blue-50 text-blue-600 font-bold rounded-lg border-2 border-blue-200 active:bg-blue-100 transition-colors">全選</button>
+                        <button onClick={() => setSelectedForExport([])} className="px-3 py-2 min-h-[40px] text-sm bg-gray-50 text-gray-600 font-bold rounded-lg border-2 border-gray-200 active:bg-gray-100 transition-colors">全不選</button>
+                      </div>
+                    </div>
+
+                    <div className="max-h-[40vh] overflow-y-auto space-y-2.5 pr-2 custom-scrollbar">
+                      {logs.filter(log => wordFilterSeat ? log.seatNumber?.split(', ').includes(wordFilterSeat) : true).map(log => (
+                        <label key={log.id} className="flex items-start gap-4 p-3 hover:bg-[#F4EDE4] rounded-xl cursor-pointer border-2 border-gray-100 hover:border-[#D5C8BA] transition-colors min-h-[56px]">
+                          <input type="checkbox" checked={selectedForExport.includes(log.id)} onChange={(e) => {
+                            if (e.target.checked) setSelectedForExport([...selectedForExport, log.id]);
+                            else setSelectedForExport(selectedForExport.filter(id => id !== log.id));
+                          }} className="mt-1 w-6 h-6 accent-[#5C3A21] rounded flex-shrink-0 cursor-pointer" />
+                          <div className="flex-1 pt-0.5">
+                            <div className="font-black text-[16px] text-[#5C3A21] mb-1">{log.date} - {log.seatNumber ? `${log.seatNumber}號 ${log.student}` : '全班'}</div>
+                            <div className="text-[14px] text-[#8C7A6B] font-medium truncate w-48 sm:w-full">{log.content}</div>
+                          </div>
+                        </label>
+                      ))}
+                      {logs.filter(log => wordFilterSeat ? log.seatNumber?.split(', ').includes(wordFilterSeat) : true).length === 0 && (
+                        <div className="text-center text-gray-400 p-6 font-bold">此條件下尚無紀錄可供匯出</div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6">
+                    <button onClick={handleExportWord} className="w-full py-4 min-h-[60px] bg-white border-[2.5px] border-[#5C3A21] text-[#5C3A21] rounded-xl font-black shadow-[4px_4px_0_#D5C8BA] active:translate-y-1 active:shadow-none flex justify-center items-center gap-2 text-lg transition-all hover:bg-gray-50">
+                      <Download size={22}/> 下載 Word (電腦版)
+                    </button>
+                    <button onClick={handlePrintPDF} className="w-full py-4 min-h-[60px] bg-[#C7CEEA] border-[2.5px] border-[#5C3A21] text-[#5C3A21] rounded-xl font-black shadow-[4px_4px_0_#5C3A21] active:translate-y-1 active:shadow-none flex justify-center items-center gap-2 text-lg transition-all hover:bg-[#B3BCE3]">
+                      <Printer size={22}/> 列印 / 存為 PDF (iPad)
+                    </button>
+                  </div>
+
+                </div>
+              </div>
+            )}
+
+            {/* 設定分頁 */}
+            {activeTab === 'settings' && (
+              <div className="space-y-6 animate-fade-in">
+                
+                {/* 🔒 鎖定系統設定 */}
+                <div className="bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-2xl p-6 shadow-[6px_6px_0_#5C3A21]">
+                  <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-[#5C3A21] border-b-2 border-[#D5C8BA] pb-3">
+                    <Lock /> 隱私與權限設定
+                  </h2>
+                  <p className="text-[15px] text-[#8C7A6B] mb-5 font-bold">若您要將裝置借給他人，可點擊下方按鈕將系統上鎖。</p>
+                  <button onClick={handleLogout} className="w-full py-4 min-h-[56px] bg-[#FFDAC1] border-[2.5px] border-[#5C3A21] rounded-xl font-black shadow-[4px_4px_0_#5C3A21] active:translate-y-1 active:shadow-none flex justify-center items-center gap-2 transition-colors text-lg">
+                    <Lock size={20} /> 鎖定系統 (需重新輸入密碼)
+                  </button>
+                </div>
+
+                {/* 班級名單設定 */}
+                <div className="bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-2xl p-6 shadow-[6px_6px_0_#5C3A21]">
+                  <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-[#5C3A21] border-b-2 border-[#D5C8BA] pb-3">
+                    <Users /> 班級名單設定
+                  </h2>
+                  <div className="mb-5">
+                    <label className="block font-bold text-base mb-2 text-[#5C4535]">班級總人數：</label>
+                    <input type="number" min="1" max="60" value={studentCount} onChange={e => setStudentCount(parseInt(e.target.value) || 35)} className="w-full md:w-1/3 border-[2.5px] border-[#5C3A21] p-3 min-h-[56px] text-lg rounded-xl font-bold outline-none focus:border-[#FFB7B2]" />
+                  </div>
+                  
+                  <div className="mb-6">
+                    <label className="block font-bold text-base mb-2 text-[#5C4535]">批次匯入姓名 (一行一個名字，將自動覆蓋目前名單)：</label>
+                    <textarea value={batchImportText} onChange={e => setBatchImportText(e.target.value)} placeholder="王大明&#10;陳小美&#10;林阿華..." className="w-full h-32 border-[2.5px] border-[#5C3A21] p-4 text-lg rounded-xl font-bold mb-3 outline-none focus:border-[#FFB7B2]"></textarea>
+                    <button onClick={handleBatchImport} className="w-full py-3.5 min-h-[56px] text-lg bg-[#FFF5BA] border-[2.5px] border-[#5C3A21] rounded-xl font-bold shadow-[3px_3px_0_#5C3A21] active:translate-y-px active:shadow-none transition-all">批次匯入取代</button>
+                  </div>
+
+                  <label className="block font-bold text-base mb-2 text-[#5C4535]">個別編輯名單：</label>
+                  <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-3 max-h-72 overflow-y-auto p-3 border-[2.5px] border-[#D5C8BA] rounded-xl bg-white">
+                    {seatOptions.map(seat => (
+                      <div key={seat} className="flex items-center gap-2">
+                        <span className="w-8 text-right font-black text-gray-400 text-lg">{seat}.</span>
+                        <input type="text" value={roster[seat] || ''} onChange={e => setRoster({...roster, [seat]: e.target.value})} className="flex-1 border-b-[2.5px] border-dashed border-gray-300 px-2 py-2 min-h-[48px] text-lg font-bold focus:border-[#5C3A21] focus:outline-none transition-colors" placeholder="姓名" />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* 常用語錄管理 */}
+                <div className="bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-2xl p-6 shadow-[6px_6px_0_#5C3A21]">
+                  <h2 className="text-xl font-bold mb-5 flex items-center gap-2 text-[#5C3A21] border-b-2 border-[#D5C8BA] pb-3">
+                    <MessageCircle /> 常用語錄管理
+                  </h2>
+                  <div className="mb-4 flex flex-col md:flex-row gap-3">
+                     <div className="relative flex-1">
+                       <select value={settingManageCategory} onChange={(e) => setSettingManageCategory(e.target.value)} className="w-full border-[2.5px] border-[#5C3A21] p-3 min-h-[56px] text-lg rounded-xl font-bold bg-white appearance-none cursor-pointer outline-none focus:ring-2 focus:ring-[#FFB7B2]">
+                         {Object.keys(templates).map(cat => <option key={cat} value={cat}>{cat}</option>)}
+                       </select>
+                       <div className="absolute right-4 top-4 text-[#5C3A21] pointer-events-none">▼</div>
+                     </div>
+                     <button onClick={() => {
+                        if(confirm(`確定要刪除「${settingManageCategory}」這個分類及其所有語錄嗎？`)){
+                           const newT = {...templates}; delete newT[settingManageCategory];
+                           setTemplates(newT);
+                           setSettingManageCategory(Object.keys(newT)[0] || '');
+                           setContactCategory(Object.keys(newT)[0] || '');
+                        }
+                     }} className="px-5 py-3 min-h-[56px] text-lg bg-[#FFB7B2] border-[2.5px] border-[#5C3A21] rounded-xl font-bold shadow-[3px_3px_0_#5C3A21] active:shadow-none active:translate-y-px whitespace-nowrap transition-all">刪除分類</button>
+                  </div>
+                  <div className="space-y-2 max-h-72 overflow-y-auto border-[2.5px] border-[#D5C8BA] p-3 rounded-xl bg-white">
+                    {templates[settingManageCategory]?.map((t, idx) => (
+                      <div key={idx} className="flex justify-between items-start gap-3 p-3 hover:bg-gray-50 border-b-2 border-dashed border-gray-200 last:border-0 transition-colors rounded-lg">
+                         <span className="text-[16px] text-[#5C4535] font-medium whitespace-pre-wrap leading-relaxed pt-1">{t}</span>
+                         <button onClick={() => {
+                            const newT = {...templates}; newT[settingManageCategory].splice(idx, 1); setTemplates(newT);
+                         }} className="text-red-400 hover:text-red-600 p-2 min-w-[48px] min-h-[48px] flex items-center justify-center bg-red-50 rounded-lg transition-colors"><Trash2 size={20}/></button>
+                      </div>
+                    ))}
+                    {(!templates[settingManageCategory] || templates[settingManageCategory].length === 0) && <div className="text-center text-gray-400 p-6 font-bold">此分類尚無語錄</div>}
+                  </div>
+                </div>
+
+                {/* 資料備份與還原 */}
+                <div className="bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-2xl p-6 shadow-[6px_6px_0_#5C3A21]">
+                  <h2 className="text-xl font-bold mb-4 flex items-center gap-2 text-[#5C3A21] border-b-2 border-[#D5C8BA] pb-3">
+                    <Database /> 資料備份與還原
+                  </h2>
+                  <p className="text-[15px] text-[#8C7A6B] mb-5 font-bold">因為資料存在瀏覽器內，強烈建議每週定期備份以免遺失！</p>
+                  <div className="flex flex-col md:flex-row gap-4">
+                    <button onClick={handleBackupJSON} className="flex-1 py-4 min-h-[56px] bg-[#B5EAD7] border-[2.5px] border-[#5C3A21] rounded-xl font-black shadow-[4px_4px_0_#5C3A21] active:translate-y-1 active:shadow-none flex justify-center items-center gap-2 text-lg transition-all">
+                      <Download size={20} /> 下載備份檔 (JSON)
+                    </button>
+                    <button onClick={() => fileInputRef.current.click()} className="flex-1 py-4 min-h-[56px] bg-[#FFF5BA] border-[2.5px] border-[#5C3A21] rounded-xl font-black shadow-[4px_4px_0_#5C3A21] active:translate-y-1 active:shadow-none flex justify-center items-center gap-2 text-lg transition-all">
+                      <Upload size={20} /> 還原資料 (上傳 JSON)
+                    </button>
+                    <input type="file" accept=".json" ref={fileInputRef} onChange={handleRestoreJSON} className="hidden" />
+                  </div>
+                  
+                  <div className="mt-8 pt-5 border-t-[3px] border-dashed border-red-200">
+                    <button onClick={handleClearAllData} className="w-full py-4 min-h-[56px] bg-red-50 text-red-600 border-[2.5px] border-red-300 rounded-xl font-black hover:bg-red-100 transition-colors flex justify-center items-center gap-2 text-lg">
+                      <AlertTriangle size={20} /> 清除系統所有資料 (危險動作，請先備份)
+                    </button>
+                  </div>
+                </div>
+
+              </div>
+            )}
+          </main>
+
+          {/* 系統底部：左下計數器，右下作者題字 */}
+          <footer className="max-w-4xl mx-auto w-full px-4 pb-8 pt-4 flex justify-between items-end">
+            
+            {/* 左下區域：計數器 */}
+            <div className="inline-flex flex-col items-center justify-center p-2.5 bg-[#FFFBF5] border-[2px] border-[#D5C8BA] rounded-xl shadow-sm">
+              <span className="text-[10px] font-bold text-[#8C7A6B] mb-1.5 tracking-widest">累積使用人次</span>
+              <img 
+                src="https://hits.seeyoufarm.com/api/count/incr/badge.svg?url=https://your-username.github.io/your-repo-name&count_bg=%235C3A21&title_bg=%23FFB7B2&title=Visits&edge_flat=false" 
+                alt="系統使用人次" 
+                className="shadow-[2px_2px_0_#5C3A21] rounded-md transition-transform hover:scale-105 h-5"
+              />
+            </div>
+
+            {/* 右下區域：作者題字 */}
+            <div className="text-[#8C7A6B] font-bold text-xs text-right leading-tight pb-1">
+              Designed by <br />
+              <span className="signature-text text-[1.1rem] text-[#5C3A21]">Fun Croissant🎡04/2026</span>
+            </div>
+
+          </footer>
+
+          {/* 學生選擇 Modal (升級觸控區域) */}
+          {showStudentModal && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4">
+              <div className="bg-[#FFFBF5] border-[4px] border-[#5C3A21] w-full max-w-lg rounded-3xl flex flex-col max-h-[85vh] shadow-[8px_8px_0_#5C3A21] animate-fade-in">
+                <div className="p-4 border-b-[3px] border-[#D5C8BA] flex justify-between items-center bg-[#F4EDE4] rounded-t-[28px]">
+                  <h3 className="font-black text-xl text-[#5C3A21] pl-2">請點選學生 (可複選)</h3>
+                  <button onClick={() => setShowStudentModal(false)} className="w-12 h-12 flex items-center justify-center bg-white border-[2.5px] border-[#5C3A21] rounded-xl hover:bg-[#FFB7B2] active:translate-y-px transition-colors shadow-sm text-[#5C3A21]"><X size={24} strokeWidth={3}/></button>
+                </div>
+                
+                <div className="p-4 overflow-y-auto grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3 custom-scrollbar">
+                  <button onClick={() => {
+                    const allSeats = seatOptions.filter(s => roster[s]);
+                    if (tempSelectedSeats.length === allSeats.length) setTempSelectedSeats([]);
+                    else setTempSelectedSeats(allSeats);
+                  }} className="col-span-full mb-2 py-4 min-h-[60px] bg-gray-100 border-[2.5px] border-gray-300 rounded-xl font-black text-lg text-gray-600 hover:bg-gray-200 active:bg-gray-300 transition-colors">
+                    {tempSelectedSeats.length > 0 && tempSelectedSeats.length === seatOptions.filter(s=>roster[s]).length ? '取消全選' : '全選有名字的學生'}
+                  </button>
+                  
+                  {seatOptions.map(seat => {
+                    const isSelected = tempSelectedSeats.includes(seat);
+                    const hasName = Boolean(roster[seat]);
+                    return (
+                      <button 
+                        key={seat} 
+                        onClick={() => toggleSeatSelection(seat)}
+                        className={`aspect-square rounded-2xl border-[2.5px] flex flex-col items-center justify-center p-2 min-h-[85px] transition-all shadow-sm ${
+                          isSelected ? 'bg-[#FFB7B2] border-[#5C3A21] shadow-[3px_3px_0_#5C3A21] -translate-y-1 text-[#5C3A21]' : 
+                          hasName ? 'bg-white border-[#D5C8BA] hover:border-[#5C3A21] text-[#5C4535]' : 'bg-gray-50 border-gray-200 text-gray-300'
+                        }`}
+                      >
+                        <span className="text-sm font-black mb-0.5 opacity-80">{seat}</span>
+                        <span className="text-[17px] font-black truncate w-full text-center tracking-wide">{roster[seat] || '-'}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+                
+                <div className="p-4 border-t-[3px] border-[#D5C8BA] bg-[#F4EDE4] rounded-b-[28px]">
+                  <button onClick={confirmStudentSelection} className="w-full py-4 min-h-[60px] bg-[#5C3A21] text-[#FFFBF5] rounded-xl font-black text-xl tracking-widest shadow-[4px_4px_0_#3E2C20] active:shadow-none active:translate-y-1 active:translate-x-1 transition-all">
+                    確定選取 ({tempSelectedSeats.length}人)
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+
+        </div>
+      );
+    };
+
+    const root = createRoot(document.getElementById('root'));
+    root.render(<ClassroomLogApp />);
+  </script>
+</body>
+</html>
+
+
