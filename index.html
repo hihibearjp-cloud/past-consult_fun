@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -9,7 +10,7 @@
   <!-- ========================================================= -->
   <script>
     // 🔑 1. 內建萬用密碼 (給您自己用的超級金鑰，永遠有效)
-    window.MASTER_PASSWORD = '621025';
+    window.MASTER_PASSWORD = '1025';
 
     // ☁️ 2. 雲端多組密碼 (給別人用的臨時鑰匙，連動 Google 試算表)
     window.SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSgh5lDFzOCBUHBy-f_PBxAAB9yf9ecf_x1ViOIy5GzKoIYHGuBaGHb77EkhCTgk6tae_r9AhVHbN9v/pub?gid=0&single=true&output=csv';
@@ -23,10 +24,10 @@
 
   <title>親師聯絡&輔導手札</title>
 
-  <!-- 自動生成圖示腳本 -->
+  <!-- 🎨 全新設計：自動生成高畫質 iOS 圖示 (杯子蛋糕普普風) -->
   <script>
     (function() {
-      var svgStr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="#F4EDE4" /><rect x="86" y="86" width="340" height="340" rx="70" fill="#5C3A21" /><rect x="56" y="56" width="340" height="340" rx="70" fill="#FFFBF5" stroke="#5C3A21" stroke-width="24" /><circle cx="150" cy="150" r="48" fill="#5C3A21" transform="translate(10, 10)" /><circle cx="150" cy="150" r="48" fill="#FFB7B2" stroke="#5C3A21" stroke-width="16" /><circle cx="302" cy="150" r="48" fill="#B5EAD7" stroke="#5C3A21" stroke-width="16" /><circle cx="150" cy="302" r="48" fill="#5C3A21" transform="translate(10, 10)" /><circle cx="150" cy="302" r="48" fill="#FFF5BA" stroke="#5C3A21" stroke-width="16" /><circle cx="302" cy="302" r="48" fill="#5C3A21" transform="translate(10, 10)" /><circle cx="302" cy="302" r="48" fill="#C7CEEA" stroke="#5C3A21" stroke-width="16" /></svg>';
+      var svgStr = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512"><rect width="512" height="512" fill="#F4EDE4" /><rect x="86" y="86" width="340" height="340" rx="70" fill="#5C3A21" /><rect x="56" y="56" width="340" height="340" rx="70" fill="#FFFBF5" stroke="#5C3A21" stroke-width="24" /><circle cx="134" cy="134" r="28" fill="#5C3A21" /><circle cx="334" cy="134" r="28" fill="#5C3A21" /><circle cx="134" cy="334" r="28" fill="#5C3A21" /><circle cx="334" cy="334" r="28" fill="#5C3A21" /><circle cx="126" cy="126" r="28" fill="#FFB7B2" stroke="#5C3A21" stroke-width="12" /><circle cx="326" cy="126" r="28" fill="#B5EAD7" stroke="#5C3A21" stroke-width="12" /><circle cx="126" cy="326" r="28" fill="#FFF5BA" stroke="#5C3A21" stroke-width="12" /><circle cx="326" cy="326" r="28" fill="#C7CEEA" stroke="#5C3A21" stroke-width="12" /><g transform="translate(226, 226) scale(1.6) translate(-226, -226)"><g transform="translate(6, 6)"><path d="M226,160 Q236,130 256,140" fill="none" stroke="#5C3A21" stroke-width="8" stroke-linecap="round"/><circle cx="226" cy="176" r="16" fill="#5C3A21" stroke="#5C3A21" stroke-width="12" /><path d="M 170 246 A 24 24 0 0 1 200 216 A 32 32 0 0 1 252 216 A 24 24 0 0 1 282 246 Z" fill="#5C3A21" stroke="#5C3A21" stroke-width="12" stroke-linejoin="round" /><polygon points="186,246 266,246 250,310 202,310" fill="#5C3A21" stroke="#5C3A21" stroke-width="12" stroke-linejoin="round" /></g><path d="M226,160 Q236,130 256,140" fill="none" stroke="#5C3A21" stroke-width="8" stroke-linecap="round"/><circle cx="226" cy="176" r="16" fill="#C84B31" stroke="#5C3A21" stroke-width="12" /><path d="M 170 246 A 24 24 0 0 1 200 216 A 32 32 0 0 1 252 216 A 24 24 0 0 1 282 246 Z" fill="#FFF" stroke="#5C3A21" stroke-width="12" stroke-linejoin="round" /><polygon points="186,246 266,246 250,310 202,310" fill="#FFDAC1" stroke="#5C3A21" stroke-width="12" stroke-linejoin="round" /><line x1="210" y1="246" x2="214" y2="310" stroke="#5C3A21" stroke-width="8" stroke-linecap="round" /><line x1="242" y1="246" x2="238" y2="310" stroke="#5C3A21" stroke-width="8" stroke-linecap="round" /></g></svg>';
       var canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512; var ctx = canvas.getContext('2d'); var img = new Image();
       img.onload = function() { ctx.drawImage(img, 0, 0); var pngDataUrl = canvas.toDataURL('image/png'); var appleIcon = document.createElement('link'); appleIcon.rel = 'apple-touch-icon'; appleIcon.href = pngDataUrl; document.head.appendChild(appleIcon); var favicon = document.createElement('link'); favicon.rel = 'icon'; favicon.href = pngDataUrl; document.head.appendChild(favicon); };
       img.src = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svgStr)));
@@ -962,11 +963,8 @@
               
               <div className="flex items-center gap-3 shrink-0 w-full md:w-auto justify-between md:justify-start">
                 <h1 className="text-2xl font-black text-[#3E2C20] tracking-widest flex items-center gap-3">
-                  <div className="w-11 h-11 bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-xl grid grid-cols-2 gap-1 p-1 shadow-[4px_4px_0_#5C3A21] shrink-0 transition-transform hover:scale-105">
-                    <div className="rounded-full bg-[#FFB7B2] border-[1.5px] border-[#5C3A21]"></div>
-                    <div className="rounded-full bg-[#B5EAD7] border-[1.5px] border-[#5C3A21]"></div>
-                    <div className="rounded-full bg-[#FFF5BA] border-[1.5px] border-[#5C3A21]"></div>
-                    <div className="rounded-full bg-[#C7CEEA] border-[1.5px] border-[#5C3A21]"></div>
+                  <div className="w-11 h-11 bg-[#FFFBF5] border-[3px] border-[#5C3A21] rounded-xl grid grid-cols-2 gap-1 p-1 shadow-[4px_4px_0_#5C3A21] shrink-0 transition-transform hover:scale-105 overflow-hidden">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiI+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9IiNGNEVERTQiIC8+PHJlY3QgeD0iODYiIHk9Ijg2IiB3aWR0aD0iMzQwIiBoZWlnaHQ9IjM0MCIgcng9IjcwIiBmaWxsPSIjNUMzQTIxIiAvPjxyZWN0IHg9IjU2IiB5PSI1NiIgd2lkdGg9IjM0MCIgaGVpZ2h0PSIzNDAiIHJ4PSI3MCIgZmlsbD0iI0ZGRkJGNSIgc3Ryb2tlPSIjNUMzQTIxIiBzdHJva2Utd2lkdGg9IjI0IiAvPjxjaXJjbGUgY3g9IjEzNCIgY3k9IjEzNCIgcj0iMjgiIGZpbGw9IiM1QzNBMjEiIC8+PGNpcmNsZSBjeD0iMzM0IiBjeT0iMTM0IiByPSIyOCIgZmlsbD0iIzVDM0EyMSIgLz48Y2lyY2xlIGN4PSIxMzQiIGN5PSIzMzQiIHI9IjI4IiBmaWxsPSIjNUMzQTIxIiAvPjxjaXJjbGUgY3g9IjMzNCIgY3k9IjMzNCIgcj0iMjgiIGZpbGw9IiM1QzNBMjEiIC8+PGNpcmNsZSBjeD0iMTI2IiBjeT0iMTI2IiByPSIyOCIgZmlsbD0iI0ZGQjdCMiIgc3Ryb2tlPSIjNUMzQTIxIiBzdHJva2Utd2lkdGg9IjEyIiAvPjxjaXJjbGUgY3g9IjMyNiIgY3k9IjEyNiIgcj0iMjgiIGZpbGw9IiNCNUVBRDciIHN0cm9rZT0iIzVDM0EyMSIgc3Ryb2tlLXdpZHRoPSIxMiIgLz48Y2lyY2xlIGN4PSIxMjYiIGN5PSIzMjYiIHI9IjI4IiBmaWxsPSIjRkZGNUJBIiBzdHJva2U9IiM1QzNBMjEiIHN0cm9rZS13aWR0aD0iMTIiIC8+PGNpcmNsZSBjeD0iMzI2IiBjeT0iMzI2IiByPSIyOCIgZmlsbD0iI0M3Q0VFQSIgc3Ryb2tlPSIjNUMzQTIxIiBzdHJva2Utd2lkdGg9IjEyIiAvPjxnIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIyNiwgMjI2KSBzY2FsZSgxLjYpIHRyYW5zbGF0ZSgtMjI2LCAtMjI2KSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNiwgNikiPjxwYXRoIGQ9Ik0yMjYsMTYwIFEyMzYsMTMwIDI1NiwxNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzVDM0EyMSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48Y2lyY2xlIGN4PSIyMjYiIGN5PSIxNzYiIHI9IjE2IiBmaWxsPSIjNUMzQTIxIiBzdHJva2U9IiM1QzNBMjEiIHN0cm9rZS13aWR0aD0iMTIiIC8+PHBhdGggZD0iTSAxNzAgMjQ2IEEgMjQgMjQgMCAwIDEgMjAwIDIxNiBBIDMyIDMyIDAgMCAxIDI1MiAyMTYgQSAyNCAyNCAwIDAgMSAyODIgMjQ2IFoiIGZpbGw9IiM1QzNBMjEiIHN0cm9rZT0iIzVDM0EyMSIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz48cG9seWdvbiBwb2ludHM9IjE4NiwyNDYgMjY2LDI0NiAyNTAsMzEwIDIwMiwzMTAiIGZpbGw9IiM1QzNBMjEiIHN0cm9rZT0iIzVDM0EyMSIgc3Ryb2tlLXdpZHRoPSIxMiIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgLz48L2c+PHBhdGggZD0iTTIyNiwxNjAgUTIzNiwxMzAgMjU2LDE0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjNUMzQTIxIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjIyNiIgY3k9IjE3NiIgcj0iMTYiIGZpbGw9IiNDODRCMzEiIHN0cm9rZT0iIzVDM0EyMSIgc3Ryb2tlLXdpZHRoPSIxMiIgLz48cGF0aCBkPSJNIDE3MCAyNDYgQSAyNCAyNCAwIDAgMSAyMDAgMjE2IEEgMzIgMzIgMCAwIDEgMjUyIDIxNiBBIDI0IDI0IDAgMCAxIDI4MiAyNDYgWiIgZmlsbD0iI0ZGRiIgc3Ryb2tlPSIjNUMzQTIxIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxwb2x5Z29uIHBvaW50cz0iMTg2LDI0NiAyNjYsMjQ2IDI1MCwzMTAgMjAyLDMxMCIgZmlsbD0iI0ZGREFDMSIgc3Ryb2tlPSIjNUMzQTIxIiBzdHJva2Utd2lkdGg9IjEyIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiAvPjxsaW5lIHgxPSIyMTAiIHkxPSIyNDYiIHgyPSIyMTQiIHkyPSIzMTAiIHN0cm9rZT0iIzVDM0EyMSIgc3Ryb2tlLXdpZHRoPSI4IiBzdHJva2UtbGluZWNhcD0icm91bmQiIC8+PGxpbmUgeDE9IjI0MiIgeTE9IjI0NiIgeDI9IjIzOCIgeTI9IjMxMCIgc3Ryb2tlPSIjNUMzQTIxIiBzdHJva2Utd2lkdGg9IjgiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgLz48L2c+PC9zdmc+" alt="Logo" className="w-full h-full object-cover scale-110" />
                   </div>
                   親師聯絡&輔導手札
                 </h1>
@@ -1620,3 +1618,4 @@
 </html>
 
 
+```
